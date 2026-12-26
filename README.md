@@ -1,27 +1,29 @@
 # Redline
 
-**A Soroban transaction can pass simulation, fail on-chain and still cost you a fee.** Redline shows you what to change before you sign.
+**Stellar RPC passed our simulation. [The transaction failed on Testnet](https://stellar.expert/explorer/testnet/tx/fcbebf7b7c727173dc0a3fd0a2cfa7e5779c4548e40ef6555fa7dc19a0d0ff86), and we still paid 2,382 stroops.**
 
-Three public GitHub reports filed over 13 months shaped what we built.
+Our contract tried to emit 18 events. Only 14 fit. Redline shows Soroban developers exactly where a call crosses a network limit and when one transaction can break another, before anyone signs.
 
-- **[28 August 2026 · Stellar RPC #964](https://github.com/stellar/stellar-rpc/issues/964)** — The OpenZeppelin Accounts Policy Builder team changed one argument by **four bytes**. Both calls passed simulation. Only one succeeded on Testnet.
-- **[19 June 2026 · OpenZeppelin #752](https://github.com/OpenZeppelin/stellar-contracts/issues/752)** — On Mainnet, a developer reported that two grants for a role with **about 7,000 members** targeted the same slot. The first grant took it. The second failed.
-- **[22 July 2025 · Stellar RPC #477](https://github.com/stellar/stellar-rpc/issues/477)** — How close was the contract to running out of memory? A developer asked for the missing measurement so teams could spot expensive calls while testing.
+[**Try Redline →**](https://redline.sshal0mm.dev) · [Watch the 82-second demo](https://www.youtube.com/watch?v=xQN0oraoxYQ) · [Captions and MP4](https://github.com/sshal0mm/redline/releases/tag/demo-v6)
 
-**Check your own call.** Test a smaller batch, replay two calls in either order, or see how much memory a contract has left. Run the checks in your browser without a wallet or add them to CI.
+## Verify Redline in one click
 
-[Try the live inspector](https://redline.sshal0mm.dev) · [Run locally](#how-to-run) · [See the developer reports](#what-developers-ran-into) · [Check the Testnet evidence](CLAIMS.md)
+Select **Verify Redline** in the inspector. It runs seven read-only checks on two public Testnet contracts. No wallet, installation or funds required.
 
-[Download the 82-second demo (MP4)](https://github.com/sshal0mm/redline/releases/download/demo-v6/Redline-v6.mp4) · [English captions and release notes](https://github.com/sshal0mm/redline/releases/tag/demo-v6)
+- **Change the count.** RPC passed both simulations. Redline showed that 14 events fit with 872 bytes left and 15 exceeded the cap by 236 bytes.
+- **Change only the second role.** Keep the contract, function and callers fixed. Two grants for the same role broke the second call in either order. With different roles, both orders succeeded in replay.
 
-**[Open Redline](https://redline.sshal0mm.dev) → Verify Redline** runs seven read-only Testnet checks. Watch the 15th event cross the cap by 236 bytes. Then keep the function and both callers fixed and change only the second role. The race disappears in both orders. Expand any row to inspect the evidence.
+Expand a row for its inputs, ledger and execution evidence. **Matched** means the live check agreed with the expected outcome. A red **FAIL** can be exactly what we expected. Open **Examples** for recorded transactions and **Custom inspector** to check your own call.
 
-[Reproduce the developer and Gemini challenge sets](proofs/challenge/README.md) · [Inspect the verification logic](web/src/verification.ts)
+[Run locally](#how-to-run) · [Inspect the verification logic](web/src/verification.ts) · [Check the Testnet evidence](CLAIMS.md)
 
-## Two things you can verify
+## Three developer reports that shaped Redline
 
-1. **Change only the count.** In **Examples → Events cap**, select **Test 14 & 15 events live**. For this contract and payload, both calls passed RPC simulation. The 15th event crossed the recorded Testnet limit by 236 bytes.
-2. **Change only one role.** Run the [two-caller example](#cli--ci-example) in both orders. With both grants targeting `WLISTED`, the second caller needed a new storage key. Change only caller B’s role to `AUDITOR` and the race disappears in both orders. This is a diagnostic control. To grant the **same** role twice, confirm the first grant and prepare the second from fresh state.
+Over 13 months, developers described three decisions they struggled to make before signing.
+
+- **July 22, 2025 · [Stellar RPC #477](https://github.com/stellar/stellar-rpc/issues/477)** — How much memory does this call use? A developer requested memory measurements during simulation to identify expensive calls.
+- **June 19, 2026 · [OpenZeppelin #752](https://github.com/OpenZeppelin/stellar-contracts/issues/752)** — Can we prepare two grants together? A developer reported a Mainnet failure when two grants targeted the same storage slot for a role with about 7,000 members.
+- **August 28, 2026 · [Stellar RPC #964](https://github.com/stellar/stellar-rpc/issues/964)** — How much can this input grow? The OpenZeppelin Accounts Policy Builder team changed an argument by four bytes. Both calls passed simulation. Only one succeeded on Testnet.
 
 To verify both pairs against the hosted inspector, run `node scripts/check-hosted.mjs` from this checkout with Node.js 22.12+. It checks the hosted settings and all four Testnet replay traces without a wallet, Rust build or package installation. [See the control cases and limitations](CLAIMS.md#what-changes-the-verdict).
 
@@ -145,6 +147,12 @@ The image runs as a non-root user with custom RPC overrides disabled. The port m
 
 ## Offline vs. Live Verification
 
+We reproduced both failure patterns on our own contracts and preserved [six Testnet receipts](CLAIMS.md). The seven live checks are read-only predictions. They do not create new receipts.
+
+We also ran [two sets of 11 regression cases](proofs/challenge/README.md) against the same engine. We wrote the first set. A fresh Gemini session used the supplied contract rules to generate the second set and predict the outcomes. All 11 cases in each set matched. Two event inputs appeared in both sets.
+
+For example, 16 payloads of 940 bytes filled the event budget exactly. Adding one byte per payload pushed the total 64 bytes over the cap because XDR pads each payload to a multiple of four.
+
 **Start with the evidence.** From a checkout, run `node scripts/check-evidence.mjs` with Node.js 22.12+ and no package install. It compares the UI examples with six archived receipts, two pre-inclusion rejections and three external inspections. It then checks that eight deliberately altered copies are rejected. This verifies local consistency only. Use the live command to check receipts against Stellar RPC.
 
 ```bash
@@ -217,5 +225,7 @@ For an intermittent RPC issue, run a CLI check with `REDLINE_RPC_TIMING=1` to lo
 ### Live browser checks
 
 With the release server serving the latest web build on port 8787, run `cd web && npm run test:ui` in a second terminal. This uses installed Chrome and read-only live Testnet calls. Override the base address with `REDLINE_URL`. The suite checks verdict colors, all nine examples at four widths, both caller orders, 9/14/15/18 events, the overflow meter and memory shares, a controlled outage after a successful rerun, invalid arguments and clearing stale custom results.
+
+To test **Verify Redline** on the same server, run `REDLINE_URL=http://127.0.0.1:8787 node web/test-verify.mjs` from the repository root. This covers seven live checks, then uses simulated responses to exercise throttling, missing evidence, changed measurements and cancellation.
 
 The live judge verifier exits 1 for failed assertions and 2 if evidence is unavailable without another failure. A missing receipt cannot produce a clean run.
