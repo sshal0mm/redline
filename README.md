@@ -12,9 +12,22 @@ Three public GitHub reports filed over 13 months shaped what we built.
 
 [Run Redline](#how-to-run) · [See the developer reports](#what-developers-ran-into) · [Check the Testnet evidence](CLAIMS.md)
 
-Planned web demo · `redline.ssshal0mm.dev` via Cloudflare Tunnel
+[Download the 82-second demo (MP4)](https://github.com/sshal0mm/redline/releases/download/demo-v6/Redline-v6.mp4) · [English captions and release notes](https://github.com/sshal0mm/redline/releases/tag/demo-v6)
 
 ## How to run
+
+With Docker, run these commands to start the inspector on your own machine.
+
+```sh
+git clone https://github.com/sshal0mm/redline.git
+cd redline
+docker build -t redline .
+docker run --rm -p 127.0.0.1:8787:8787 redline
+```
+
+Open [localhost:8787](http://127.0.0.1:8787) and choose **Examples → Events cap**. The Docker image runs in hosted mode with custom RPC URLs disabled.
+
+### Native CLI and web inspector
 
 From the repository root, use Rust 1.99 with Cargo, Node.js 22.12+ and npm. No environment variables, wallet, API key or funded account are required. The first build downloads dependencies. The inspector opens with recorded Testnet evidence. Live checks send public inputs to Stellar RPC.
 
