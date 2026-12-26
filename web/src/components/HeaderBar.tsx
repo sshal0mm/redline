@@ -1,4 +1,4 @@
-type Mode = "proofs" | "custom";
+type Mode = "proofs" | "custom" | "verify";
 interface Props {
   mode: Mode;
   onModeChange: (mode: Mode) => void;
@@ -18,14 +18,18 @@ export function HeaderBar({ mode, onModeChange, apiStatus }: Props) {
           Redline
         </div>
         <nav aria-label="Workspace" role="tablist">
-          {(["proofs", "custom"] as const).map((m) => (
+          {(["proofs", "custom", "verify"] as const).map((m) => (
             <button
               key={m}
               role="tab"
               aria-selected={mode === m}
               onClick={() => onModeChange(m)}
             >
-              {m === "proofs" ? "Examples" : "Custom inspector"}
+              {m === "proofs"
+                ? "Examples"
+                : m === "custom"
+                  ? "Custom inspector"
+                  : "Verify Redline"}
             </button>
           ))}
         </nav>

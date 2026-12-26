@@ -10,9 +10,20 @@ Three public GitHub reports filed over 13 months shaped what we built.
 
 **Check your own call.** Test a smaller batch, replay two calls in either order, or see how much memory a contract has left. Run the checks in your browser without a wallet or add them to CI.
 
-[Run Redline](#how-to-run) · [See the developer reports](#what-developers-ran-into) · [Check the Testnet evidence](CLAIMS.md)
+[Try the live inspector](https://redline.sshal0mm.dev) · [Run locally](#how-to-run) · [See the developer reports](#what-developers-ran-into) · [Check the Testnet evidence](CLAIMS.md)
 
 [Download the 82-second demo (MP4)](https://github.com/sshal0mm/redline/releases/download/demo-v6/Redline-v6.mp4) · [English captions and release notes](https://github.com/sshal0mm/redline/releases/tag/demo-v6)
+
+**[Open Redline](https://redline.sshal0mm.dev) → Verify Redline** runs seven read-only Testnet checks. Watch the 15th event cross the cap by 236 bytes. Then keep the function and both callers fixed and change only the second role. The race disappears in both orders. Expand any row to inspect the evidence.
+
+[Reproduce the developer and Gemini challenge sets](proofs/challenge/README.md) · [Inspect the verification logic](web/src/verification.ts)
+
+## Two things you can verify
+
+1. **Change only the count.** In **Examples → Events cap**, select **Test 14 & 15 events live**. For this contract and payload, both calls passed RPC simulation. The 15th event crossed the recorded Testnet limit by 236 bytes.
+2. **Change only one role.** Run the [two-caller example](#cli--ci-example) in both orders. With both grants targeting `WLISTED`, the second caller needed a new storage key. Change only caller B’s role to `AUDITOR` and the race disappears in both orders. This is a diagnostic control. To grant the **same** role twice, confirm the first grant and prepare the second from fresh state.
+
+To verify both pairs against the hosted inspector, run `node scripts/check-hosted.mjs` from this checkout with Node.js 22.12+. It checks the hosted settings and all four Testnet replay traces without a wallet, Rust build or package installation. [See the control cases and limitations](CLAIMS.md#what-changes-the-verdict).
 
 ## How to run
 
@@ -134,9 +145,13 @@ The image runs as a non-root user with custom RPC overrides disabled. The port m
 
 ## Offline vs. Live Verification
 
+**Start with the evidence.** From a checkout, run `node scripts/check-evidence.mjs` with Node.js 22.12+ and no package install. It compares the UI examples with six archived receipts, two pre-inclusion rejections and three external inspections. It then checks that eight deliberately altered copies are rejected. This verifies local consistency only. Use the live command to check receipts against Stellar RPC.
+
 ```bash
-# Offline only (unit tests, cap thresholds, server safety, all 7 offline concurrency cases, archived proofs)
-cargo test --workspace --locked
+# Build the native CLI first. A Docker build alone does not create this local binary.
+cargo build --locked --release -p redline-cli
+
+# Offline verification runs the workspace tests, including eight concurrency cases.
 node scripts/verify-judge.mjs --offline
 
 # Live read-only Testnet verification (checks persisted receipts, exit codes 0 / 1 / 2, and diagnostics)
@@ -174,13 +189,13 @@ No wallet connection, login, or private keys are required.
   --fn emit_events --args '[{"type":"u32","value":18},{"type":"u32","value":1024}]' \
   --source GBLYK3UE26G43Z4EGDV2MBIKCTM6RP443KAHIYHJJ7EJZUONKOPWBMDO --json
 
-# Two-caller footprint race check (optional --reverse-order to also test B -> A)
+# Two-caller check. Repeat with AUDITOR in --args-b only.
 ./target/release/redline check --network testnet \
   --contract CDIB4RSWDY756WSISQNURL4C7UIJJXSWVMCT5JEO3OQWX7JIWS6A3KEX \
   --fn grant_role_racy \
   --args '[{"type":"symbol","value":"WLISTED"},{"type":"address","value":"GBLYK3UE26G43Z4EGDV2MBIKCTM6RP443KAHIYHJJ7EJZUONKOPWBMDO"}]' \
   --source GBLYK3UE26G43Z4EGDV2MBIKCTM6RP443KAHIYHJJ7EJZUONKOPWBMDO \
-  --concurrency \
+  --concurrency --reverse-order \
   --args-b '[{"type":"symbol","value":"WLISTED"},{"type":"address","value":"GANBVCDEHMJ7VYIJIZHNNCDFIYLUVKBAVATW5QV5N6QYPIE3SE56QPYG"}]' \
   --source-b GANBVCDEHMJ7VYIJIZHNNCDFIYLUVKBAVATW5QV5N6QYPIE3SE56QPYG
 ```

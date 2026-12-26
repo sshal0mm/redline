@@ -7,10 +7,10 @@ use soroban_env_host::e2e_invoke::{
     RecordingInvocationAuthParams,
 };
 use soroban_env_host::storage::SnapshotSource;
-use soroban_env_host::LedgerInfo;
-use std::collections::{BTreeMap, HashMap};
+use soroban_env_host::{Error, LedgerInfo};
+use std::collections::BTreeMap;
 use std::rc::Rc;
-use stellar_xdr::{AccountId, DiagnosticEvent, HostFunction, LedgerKey, Limits, WriteXdr};
+use stellar_xdr::{AccountId, DiagnosticEvent, HostFunction, LedgerKey, Limits, ScErrorCode, ScErrorType, WriteXdr};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConcurrencyReport {
@@ -105,17 +105,51 @@ fn is_input_argument_error(msg: &str) -> bool {
         || msg.contains("MissingValue")
 }
 
-fn is_out_of_footprint_diagnostic(diag_lines: &[String], err_debug: &str) -> bool {
-    let combined = format!("{}\n{}", diag_lines.join("\n"), err_debug).to_lowercase();
-    combined.contains("outside of the footprint")
-        || combined.contains("outside the footprint")
-        || combined.contains("key not in footprint")
-        || (combined.contains("trying to access") && combined.contains("footprint"))
-        || (err_debug.contains("Storage") && err_debug.contains("ExceededLimit"))
+type KeyMap = BTreeMap<Vec<u8>, String>;
+
+fn additional_access(
+    reads: &KeyMap,
+    writes: &KeyMap,
+    next_reads: KeyMap,
+    next_writes: KeyMap,
+) -> Vec<String> {
+    let mut changes = Vec::new();
+    for (key, label) in next_reads {
+        if !reads.contains_key(&key) && !writes.contains_key(&key) {
+            changes.push(format!("RO: {label}"));
+        }
+    }
+    for (key, label) in next_writes {
+        if !writes.contains_key(&key) {
+            let mode = if reads.contains_key(&key) { "RO->RW upgrade" } else { "RW" };
+            changes.push(format!("{mode}: {label}"));
+        }
+    }
+    changes.sort();
+    changes
 }
 
-fn is_retrieval_error_msg(msg: &str) -> bool {
-    msg.contains("Context, InternalError") || msg.contains("InternalError")
+// A diagnostic string (including contract-provided text) is display evidence only.
+// Require the host's storage error AND an independently observed access change.
+fn confirmed_race(error: Error, changes: &[String]) -> bool {
+    error.is_type(ScErrorType::Storage)
+        && error.is_code(ScErrorCode::ExceededLimit)
+        && !changes.is_empty()
+}
+
+fn matching_contract_failure(frozen: Error, fresh: Error) -> bool {
+    frozen == fresh && (fresh.is_type(ScErrorType::Contract)
+        || (fresh.is_type(ScErrorType::WasmVm) && fresh.is_code(ScErrorCode::InvalidAction)))
+}
+
+fn race_guidance(call: &HostFunction) -> String {
+    let mut advice = String::from(
+        "Wait for the first transaction to confirm, then re-simulate and prepare the second against the updated state before signing."
+    );
+    if matches!(call, HostFunction::InvokeContract(args) if args.function_name.to_string() == "grant_role_racy") {
+        advice.push_str(" In the Redline role example, this preserves indexed enumeration. A membership-only map drops indexed enumeration and is not a drop-in replacement.");
+    }
+    advice
 }
 
 fn run_single_direction(
@@ -430,18 +464,19 @@ fn run_single_direction(
         None,
     );
 
-    let b1_err_debug = match &replay_res {
-        Err(e) => Some(format!("{e:?}")),
-        Ok(r) => r.encoded_invoke_result.as_ref().err().map(|e| format!("{e:?}")),
+    let replay_error = match &replay_res {
+        Err(e) => Some(e),
+        Ok(r) => r.encoded_invoke_result.as_ref().err(),
     };
 
-    if let Some(err_dbg) = b1_err_debug {
+    if let Some(failure) = replay_error {
+        let err_dbg = format!("{failure:?}");
         if let Some(check) = retrieval_error_check {
             if let Some(re) = check() {
                 return err_report("ERROR", order_label, format!("State retrieval failed during the second caller replay on S1: {re}"));
             }
         }
-        if is_retrieval_error_msg(&err_dbg) {
+        if !failure.error.is_type(ScErrorType::Contract) && failure.error.is_code(ScErrorCode::InternalError) {
             return err_report(
                 "ERROR",
                 order_label,
@@ -461,51 +496,30 @@ fn run_single_direction(
             .cloned();
 
         // Record B's footprint on S1 to compare canonical keys & access modes against frozen F_B.
-        let mut newly_required_keys = Vec::new();
-        let mut recording_b1_reverted = false;
-        let mut recording_b1_ok = false;
-        if let Ok(budget_rec_b1) = config.build_budget() {
-            let mut diag_rec_b1 = Vec::new();
-            if let Ok(rec_b1) = invoke_host_function_in_recording_mode(
-                &budget_rec_b1,
-                true,
-                host_fn_b,
-                source_b,
+        let mut diag_rec_b1 = Vec::new();
+        let rec = config.build_budget().ok().and_then(|budget| {
+            invoke_host_function_in_recording_mode(
+                &budget, true, host_fn_b, source_b,
                 RecordingInvocationAuthMode::Recording(auth_params),
-                ledger_info,
-                s1.clone(),
-                seed_b,
-                &mut diag_rec_b1,
-            ) {
-                recording_b1_ok = true;
-                if rec_b1.invoke_result.is_err() {
-                    recording_b1_reverted = true;
-                }
-                if let (Ok(ro_s1), Ok(rw_s1)) = (
-                    canonical_key_map(&rec_b1.resources.footprint.read_only),
-                    canonical_key_map(&rec_b1.resources.footprint.read_write),
-                ) {
-                    let mut seen: HashMap<Vec<u8>, String> = HashMap::new();
-                    for (k, lbl) in ro_s1 {
-                        if !reads_b.contains_key(&k) && !writes_b.contains_key(&k) {
-                            seen.insert(k, format!("RO: {lbl}"));
-                        }
-                    }
-                    for (k, lbl) in rw_s1 {
-                        if !writes_b.contains_key(&k) {
-                            let mode = if reads_b.contains_key(&k) { "RO->RW upgrade" } else { "RW" };
-                            seen.insert(k, format!("{mode}: {lbl}"));
-                        }
-                    }
-                    let mut vals: Vec<String> = seen.into_values().collect();
-                    vals.sort();
-                    newly_required_keys = vals;
+                ledger_info, s1.clone(), seed_b, &mut diag_rec_b1,
+            ).ok()
+        });
+        if let Some(reason) = retrieval_error_check.and_then(|check| check()) {
+            return err_report("ERROR", order_label, format!("State retrieval failed during fresh S1 recording: {reason}"));
+        }
+        let newly_required_keys = match &rec {
+            Some(r) => {
+                let fp = &r.resources.footprint;
+                match (canonical_key_map(&fp.read_only), canonical_key_map(&fp.read_write)) {
+                    (Ok(ro), Ok(rw)) => additional_access(&reads_b, &writes_b, ro, rw),
+                    (Err(e), _) | (_, Err(e)) => return err_report("ERROR", order_label, e),
                 }
             }
-        }
-
-        let confirmed_oof = is_out_of_footprint_diagnostic(&diag_lines, &err_dbg);
-        if confirmed_oof || !newly_required_keys.is_empty() {
+            None => Vec::new(),
+        };
+        let fresh_error = rec.as_ref().and_then(|r| r.invoke_result.as_ref().err());
+        // A failed independent recording cannot establish the complete replacement footprint.
+        if fresh_error.is_none() && confirmed_race(failure.error, &newly_required_keys) {
             return ConcurrencyReport {
                 verdict: "FOOTPRINT_INVALIDATION_RACE".into(),
                 tx_a_on_s0: "SUCCESS".into(),
@@ -520,7 +534,7 @@ fn run_single_direction(
                 newly_required_keys,
                 missing_footprint_key: missing_key,
                 trap_message: trap_msg,
-                recommendation: "Confirm the first caller on-ledger first, then re-simulate the second caller fresh so indexed enumeration is preserved. If moving to a membership-only map to eliminate counter contention, note that it drops indexed enumeration and is not a drop-in equivalent.".into(),
+                recommendation: race_guidance(host_fn_b),
                 summary: format!(
                     "The first caller and the second caller both succeeded on unchanged S0 (including enforcing control for the second caller), but after the first caller committed ({} shared write key(s)), the second caller's frozen footprint trapped on S1 with out-of-footprint access (order: {order_label}).",
                     shared_writes.len()
@@ -528,7 +542,7 @@ fn run_single_direction(
             };
         }
 
-        if recording_b1_ok && recording_b1_reverted {
+        if newly_required_keys.is_empty() && fresh_error.is_some_and(|e| matching_contract_failure(failure.error, e.error)) {
             return ConcurrencyReport {
                 verdict: "BUSINESS_LOGIC_REVERT_AFTER_A".into(),
                 tx_a_on_s0: "SUCCESS".into(),
@@ -561,7 +575,7 @@ fn run_single_direction(
             untested_scope: default_untested_scope(false),
             shared_write_keys: shared_writes,
             shared_read_write_keys: shared_rw,
-            newly_required_keys: vec![],
+            newly_required_keys,
             missing_footprint_key: None,
             trap_message: trap_msg,
             recommendation: "Inspect the diagnostic trap output manually; neither an out-of-footprint key nor a business-logic revert could be confirmed.".into(),
@@ -745,5 +759,43 @@ fn err_report(verdict: &str, order_label: &str, msg: String) -> ConcurrencyRepor
         trap_message: Some(msg.clone()),
         recommendation: "Resolve the incomplete concurrency check before making a release decision.".into(),
         summary: msg,
+    }
+}
+
+#[cfg(test)]
+mod replay_tests {
+    use super::*;
+
+    #[test]
+    fn require_both_typed_storage_error_and_new_access() {
+        let storage = Error::from_type_and_code(ScErrorType::Storage, ScErrorCode::ExceededLimit);
+        let budget = Error::from_type_and_code(ScErrorType::Budget, ScErrorCode::ExceededLimit);
+        let changes = vec!["RW: Balance".to_string()];
+        assert!(confirmed_race(storage, &changes));
+        assert!(!confirmed_race(storage, &[]));
+        assert!(!confirmed_race(budget, &changes));
+        assert!(!matching_contract_failure(budget, budget));
+        let custom = Error::from_contract_error(ScErrorCode::ExceededLimit as u32);
+        assert!(!confirmed_race(custom, &changes));
+        assert!(matching_contract_failure(custom, custom));
+        assert!(!matching_contract_failure(custom, storage));
+    }
+
+    #[test]
+    fn detect_access_upgrades_by_encoded_key_even_when_labels_match() {
+        let key = |n| (vec![n], "same label".to_string());
+        let delta = additional_access(
+            &KeyMap::from([key(1)]), &KeyMap::from([key(2)]),
+            KeyMap::from([key(2), key(3)]), KeyMap::from([key(1), key(4)]),
+        );
+        assert_eq!(delta, ["RO->RW upgrade: same label", "RO: same label", "RW: same label"]);
+    }
+
+    #[test]
+    fn unrelated_methods_do_not_get_role_map_advice() {
+        let advice = race_guidance(&HostFunction::UploadContractWasm(Default::default()));
+        assert!(advice.contains("re-simulate"));
+        assert!(!advice.contains("membership"));
+        assert!(!advice.contains("enumeration"));
     }
 }

@@ -1,0 +1,13 @@
+[
+  {"count":16,"payload":936,"expectedBytes":16320,"expectedVerdict":"PASS"},
+  {"count":16,"payload":937,"expectedBytes":16384,"expectedVerdict":"PASS"},
+  {"count":16,"payload":940,"expectedBytes":16384,"expectedVerdict":"PASS"},
+  {"count":16,"payload":941,"expectedBytes":16448,"expectedVerdict":"FAIL"},
+  {"count":8,"payload":1964,"expectedBytes":16384,"expectedVerdict":"PASS"},
+  {"count":8,"payload":1965,"expectedBytes":16416,"expectedVerdict":"FAIL"},
+  {"method":"grant_role_racy","roleA":"OPS","roleB":"OPS","sameRecipient":true,"expectedVerdict":"RACE"},
+  {"method":"grant_role_racy","roleA":"OPS","roleB":"OPS2","sameRecipient":true,"expectedVerdict":"SAFE"},
+  {"method":"grant_role_safe","roleA":"OPS","roleB":"OPS","sameRecipient":true,"expectedVerdict":"CONTENTION"},
+  {"method":"grant_role_safe","roleA":"OPS","roleB":"OPS2","sameRecipient":true,"expectedVerdict":"SAFE"},
+  {"method":"grant_role_safe","roleA":"OPS","roleB":"OPS","sameRecipient":false,"expectedVerdict":"SAFE"}
+]

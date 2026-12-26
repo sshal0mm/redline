@@ -490,3 +490,35 @@ fn test_case7_reversed_ordering_both_orders_labeled() {
     assert!(!conc.untested_scope.iter().any(|s| s.contains("Reverse order")));
     assert!(conc.summary.contains("A -> B:") && conc.summary.contains("B -> A:"));
 }
+
+#[test]
+fn test_case8_change_only_the_role_to_remove_the_race() {
+    let cfg = default_config();
+    let mut mem = MemorySnapshotSource::new();
+    let a = make_account(1);
+    let b = make_account(2);
+    insert_account(&mut mem, &a);
+    insert_account(&mut mem, &b);
+    let c = install_contract(&mut mem, [0xfc; 32], footprint_race_wasm());
+    let snap: Rc<dyn SnapshotSource> = Rc::new(mem);
+    let first = call_fn(&c, "grant_role_racy", role_args("WLISTED", &a));
+
+    // Same WASM and method. Only the second caller's role changes.
+    for (role, expected) in [
+        ("WLISTED", "FOOTPRINT_INVALIDATION_RACE"),
+        ("AUDITOR", "CONCURRENCY_SAFE"),
+    ] {
+        let second = call_fn(&c, "grant_role_racy", role_args(role, &b));
+        let result = run_concurrency_check_with_options(
+            &cfg, default_ledger_info(&cfg), snap.clone(), &first, &a, &second, &b, true, None,
+        );
+        assert_eq!(result.verdict, expected);
+        assert_eq!(result.order_traces.len(), 2);
+        for trace in result.order_traces {
+            assert_eq!(trace.tx_b_enforcing_on_s0, "SUCCESS");
+            assert_eq!(trace.verdict, expected);
+            assert_eq!(trace.newly_required_keys.is_empty(), role == "AUDITOR");
+            assert_eq!(trace.shared_write_keys.is_empty(), role == "AUDITOR");
+        }
+    }
+}

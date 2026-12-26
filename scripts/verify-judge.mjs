@@ -1,5 +1,5 @@
+import { PERSISTED_TX_CHECKS } from "./receipts.mjs";
 import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,47 +9,16 @@ const BIN = path.join(ROOT, "target/release/redline");
 const RPC = "https://soroban-testnet.stellar.org";
 const OFFLINE = process.argv.includes("--offline");
 
-// Only the 6 transactions actually persisted on Testnet ledgers.
-// Note: write_blob (7cd78129...) and write_many (3e88f9b5...) were pre-inclusion
-// SEND_ERROR rejections (txSorobanInvalid, -17) and have NO persisted ledger transaction.
-const PERSISTED_TX_CHECKS = [
-  {
-    label: "emit_events (18x1024) — stellar-rpc#964",
-    hash: "fcbebf7b7c727173dc0a3fd0a2cfa7e5779c4548e40ef6555fa7dc19a0d0ff86",
-    expectStatus: "FAILED",
-    expectSubstring: "total events size exceeds network config maximum",
-  },
-  {
-    label: "emit_safe baseline",
-    hash: "b563cac9b28f60b97045d3b8bd277df702e04984b7b9d87b07a68e38f3c6fc0e",
-    expectStatus: "SUCCESS",
-    expectSubstring: null,
-  },
-  {
-    label: "OZ#752 racy Tx A",
-    hash: "4f0444f5b36c3defb6a8667d62b1b5499d3b1435773992c35a35a97aef340666",
-    expectStatus: "SUCCESS",
-    expectSubstring: null,
-  },
-  {
-    label: "OZ#752 racy Tx B (footprint trap)",
-    hash: "b3b5ebf17585e488735cd00b117834185e7a6e119df434b2034f5011d311840d",
-    expectStatus: "FAILED",
-    expectSubstring: "trying to access contract data key outside of the footprint",
-  },
-  {
-    label: "OZ#752 safe Tx A",
-    hash: "d31e05745458ae0f1846f2dfe7e4327bde36384cc7ea4f92f43751adb236ba63",
-    expectStatus: "SUCCESS",
-    expectSubstring: null,
-  },
-  {
-    label: "OZ#752 safe Tx B",
-    hash: "2f7ce253ea0047a8ff75c47ebc2a4bc0d2be65a8c24c7b07308890338df0e73e",
-    expectStatus: "SUCCESS",
-    expectSubstring: null,
-  },
-];
+function bothOrders(report, verdict) {
+  const traces = report.concurrency?.order_traces;
+  return traces?.length === 2 && ["A -> B", "B -> A"].every(order =>
+    traces.some(t => t.tested_order === order && t.verdict === verdict &&
+      t.tx_b_enforcing_on_s0 === "SUCCESS" &&
+      (verdict === "CONCURRENCY_SAFE"
+        ? t.tx_b_on_s1 === "SUCCESS" && t.newly_required_keys.length === 0
+        : t.tx_b_on_s1 === "TRAPPED" && t.newly_required_keys.some(key => key.includes("RoleAccount"))))
+  );
+}
 
 const LIVE_CLI_CHECKS = [
   {
@@ -119,7 +88,7 @@ const LIVE_CLI_CHECKS = [
     check: (j) => j.schema_version === "2.0.0" && j.overall_verdict === "PASS" && j.exit_code === 0,
   },
   {
-    label: "grant_role_racy valid pair -> exit 1, FOOTPRINT_INVALIDATION_RACE",
+    label: "grant_role_racy both orders -> exit 1, FOOTPRINT_INVALIDATION_RACE",
     args: [
       "check", "--network", "testnet",
       "--contract", "CDIB4RSWDY756WSISQNURL4C7UIJJXSWVMCT5JEO3OQWX7JIWS6A3KEX",
@@ -129,14 +98,14 @@ const LIVE_CLI_CHECKS = [
       "--concurrency",
       "--args-b", '[{"type":"symbol","value":"WLISTED"},{"type":"address","value":"GANBVCDEHMJ7VYIJIZHNNCDFIYLUVKBAVATW5QV5N6QYPIE3SE56QPYG"}]',
       "--source-b", "GANBVCDEHMJ7VYIJIZHNNCDFIYLUVKBAVATW5QV5N6QYPIE3SE56QPYG",
-      "--json",
+      "--reverse-order", "--json",
     ],
     expectCode: 1,
     check: (j) =>
       j.schema_version === "2.0.0" &&
       j.overall_verdict === "FAIL" &&
       j.concurrency?.verdict === "FOOTPRINT_INVALIDATION_RACE" &&
-      j.concurrency?.tx_b_enforcing_on_s0 === "SUCCESS",
+      bothOrders(j, "FOOTPRINT_INVALIDATION_RACE"),
   },
   {
     label: "grant_role_safe valid pair -> exit 0, CONCURRENCY_SAFE",
@@ -177,6 +146,20 @@ const LIVE_CLI_CHECKS = [
       j.concurrency?.verdict === "INVALID_INPUT_B",
   },
 ];
+
+// Negative control: same contract, method and accounts, different role for B.
+const pair = LIVE_CLI_CHECKS.find(c => c.args.includes("--reverse-order"));
+const controlArgs = [...pair.args];
+const bIndex = controlArgs.indexOf("--args-b") + 1;
+const bArgs = JSON.parse(controlArgs[bIndex]);
+bArgs[0].value = "AUDITOR";
+controlArgs[bIndex] = JSON.stringify(bArgs);
+LIVE_CLI_CHECKS.push({
+  label: "grant_role_racy different roles, both orders -> exit 0, CONCURRENCY_SAFE",
+  args: controlArgs,
+  expectCode: 0,
+  check: j => j.overall_verdict === "PASS" && bothOrders(j, "CONCURRENCY_SAFE"),
+});
 
 async function rpcGetTx(hash) {
   const resp = await fetch(RPC, {
@@ -229,32 +212,12 @@ function runCliExpect(label, args, expectCode, checkFn, useStderrOnError = false
 }
 
 function verifyArchivedEvidence() {
-  let ok = true;
-  const p1Path = path.join(ROOT, "proofs/phase1-testnet.json");
-  const p2Path = path.join(ROOT, "proofs/phase2-external.json");
-  const p1 = JSON.parse(fs.readFileSync(p1Path, "utf8"));
-  const p2 = JSON.parse(fs.readFileSync(p2Path, "utf8"));
-
-  if (p1.contracts?.limitBreaker?.contractId !== "CBADAE5WUJSOUWNZSWM7H7R3QXY32STKVQOGY2NNJOL564IL3RVCDCZM") {
-    console.log("  FAIL: phase1 limitBreaker contractId mismatch");
-    ok = false;
+  try {
+    execFileSync(process.execPath, ["scripts/check-evidence.mjs"], { cwd: ROOT, stdio: "inherit" });
+    return true;
+  } catch {
+    return false;
   }
-  const sendErrs = (p1.limitProbes || []).filter((p) => p.testnetStatus === "SEND_ERROR");
-  for (const se of sendErrs) {
-    if (se.ledger != null) {
-      console.log(`  FAIL: ${se.name} SEND_ERROR unexpectedly has ledger ${se.ledger}`);
-      ok = false;
-    } else {
-      console.log(`  PASS: archived ${se.name} confirmed pre-inclusion SEND_ERROR (no ledger tx)`);
-    }
-  }
-  if (!Array.isArray(p2.externalChecks || p2.results || []) && typeof p2 !== "object") {
-    console.log("  FAIL: phase2-external.json malformed");
-    ok = false;
-  } else {
-    console.log("  PASS: archived proofs/phase1-testnet.json and proofs/phase2-external.json readable");
-  }
-  return ok;
 }
 
 let failures = 0;

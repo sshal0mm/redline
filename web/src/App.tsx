@@ -1,3 +1,4 @@
+import { Verify } from "./Verify";
 import { useEffect, useMemo, useRef, useState } from "react";
 import rawSnapshots from "./data/snapshots.json";
 import type { PresetItem, RedlineReport, SnapshotBundle } from "./types";
@@ -28,7 +29,7 @@ function presetBadge(item: PresetItem): { text: string; cls: string } {
 }
 
 export function App() {
-  const [mode, setMode] = useState<"proofs" | "custom">("proofs");
+  const [mode, setMode] = useState<"proofs" | "custom" | "verify">("proofs");
   const [selectedId, setSelectedId] = useState<string>(snapshots.presets[0].id);
   const [liveOverrides, setLiveOverrides] = useState<
     Record<string, RedlineReport>
@@ -94,7 +95,7 @@ export function App() {
     ? "live"
     : "recorded";
 
-  function handleModeChange(next: "proofs" | "custom") {
+  function handleModeChange(next: "proofs" | "custom" | "verify") {
     if (next !== mode && mode === "custom") {
       // Clear previous custom result when leaving Custom inspector so returning
       // to a fresh form never renders a stale result beneath reset inputs.
@@ -185,7 +186,7 @@ export function App() {
         apiStatus={apiStatus}
       />
 
-      {mode === "proofs" ? (
+      {mode === "verify" ? <Verify /> : mode === "proofs" ? (
         <main className="workspace">
           <select
             className="mobile-preset-select"

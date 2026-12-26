@@ -1,0 +1,11 @@
+{"case":{"count":16,"payload":936,"expectedBytes":16320,"expectedVerdict":"PASS"},"ledger":6460219,"bytes":16320,"verdict":"PASS","result":"MATCH"}
+{"case":{"count":16,"payload":937,"expectedBytes":16384,"expectedVerdict":"PASS"},"ledger":6460220,"bytes":16384,"verdict":"PASS","result":"MATCH"}
+{"case":{"count":16,"payload":940,"expectedBytes":16384,"expectedVerdict":"PASS"},"ledger":6460220,"bytes":16384,"verdict":"PASS","result":"MATCH"}
+{"case":{"count":16,"payload":941,"expectedBytes":16448,"expectedVerdict":"FAIL"},"ledger":6460221,"bytes":16448,"verdict":"FAIL","result":"MATCH"}
+{"case":{"count":8,"payload":1964,"expectedBytes":16384,"expectedVerdict":"PASS"},"ledger":6460222,"bytes":16384,"verdict":"PASS","result":"MATCH"}
+{"case":{"count":8,"payload":1965,"expectedBytes":16416,"expectedVerdict":"FAIL"},"ledger":6460222,"bytes":16416,"verdict":"FAIL","result":"MATCH"}
+{"case":{"method":"grant_role_racy","roleA":"OPS","roleB":"OPS","sameRecipient":true,"expectedVerdict":"RACE"},"ledger":6460223,"bytes":0,"verdict":"FAIL","orders":["FOOTPRINT_INVALIDATION_RACE","FOOTPRINT_INVALIDATION_RACE"],"result":"MATCH"}
+{"case":{"method":"grant_role_racy","roleA":"OPS","roleB":"OPS2","sameRecipient":true,"expectedVerdict":"SAFE"},"ledger":6460223,"bytes":0,"verdict":"PASS","orders":["CONCURRENCY_SAFE","CONCURRENCY_SAFE"],"result":"MATCH"}
+{"case":{"method":"grant_role_safe","roleA":"OPS","roleB":"OPS","sameRecipient":true,"expectedVerdict":"CONTENTION"},"ledger":6460224,"bytes":0,"verdict":"PASS","orders":["WRITE_HOTSPOT_CONTENTION","WRITE_HOTSPOT_CONTENTION"],"result":"MATCH"}
+{"case":{"method":"grant_role_safe","roleA":"OPS","roleB":"OPS2","sameRecipient":true,"expectedVerdict":"SAFE"},"ledger":6460225,"bytes":0,"verdict":"PASS","orders":["CONCURRENCY_SAFE","CONCURRENCY_SAFE"],"result":"MATCH"}
+{"case":{"method":"grant_role_safe","roleA":"OPS","roleB":"OPS","sameRecipient":false,"expectedVerdict":"SAFE"},"ledger":6460225,"bytes":0,"verdict":"PASS","orders":["CONCURRENCY_SAFE","CONCURRENCY_SAFE"],"result":"MATCH"}

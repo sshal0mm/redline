@@ -1,0 +1,73 @@
+[
+  {
+    "count": 5,
+    "payload": 400,
+    "expectedBytes": 2420,
+    "expectedVerdict": "PASS"
+  },
+  {
+    "count": 16,
+    "payload": 940,
+    "expectedBytes": 16384,
+    "expectedVerdict": "PASS"
+  },
+  {
+    "count": 8,
+    "payload": 1961,
+    "expectedBytes": 16384,
+    "expectedVerdict": "PASS"
+  },
+  {
+    "count": 20,
+    "payload": 733,
+    "expectedBytes": 16400,
+    "expectedVerdict": "FAIL"
+  },
+  {
+    "count": 8,
+    "payload": 1965,
+    "expectedBytes": 16416,
+    "expectedVerdict": "FAIL"
+  },
+  {
+    "count": 24,
+    "payload": 2199,
+    "expectedBytes": 54816,
+    "expectedVerdict": "FAIL"
+  },
+  {
+    "method": "grant_role_racy",
+    "roleA": "CURATOR",
+    "roleB": "CURATOR",
+    "sameRecipient": false,
+    "expectedVerdict": "RACE"
+  },
+  {
+    "method": "grant_role_racy",
+    "roleA": "STEWARD",
+    "roleB": "STEWARD",
+    "sameRecipient": true,
+    "expectedVerdict": "RACE"
+  },
+  {
+    "method": "grant_role_racy",
+    "roleA": "ISSUER",
+    "roleB": "PROVER",
+    "sameRecipient": true,
+    "expectedVerdict": "SAFE"
+  },
+  {
+    "method": "grant_role_safe",
+    "roleA": "VERIFIER",
+    "roleB": "VERIFIER",
+    "sameRecipient": true,
+    "expectedVerdict": "CONTENTION"
+  },
+  {
+    "method": "grant_role_safe",
+    "roleA": "SENTINEL",
+    "roleB": "SENTINEL",
+    "sameRecipient": false,
+    "expectedVerdict": "SAFE"
+  }
+]

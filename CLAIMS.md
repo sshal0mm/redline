@@ -27,6 +27,23 @@ Cross-checked directly against `soroban-env-host 30.0.1/src/e2e_invoke.rs` (`enc
 | Empirical RPC enforcement boundary | `entry_size_over_cap` (`67,536 / 65,536 B`) and `write_bytes_over_cap` (`140,288 / 132,096 B`) **were** caught by live Stellar RPC 30.0.1 (`HostError: Error(Budget, ExceededLimit)`) | `proofs/phase1-testnet.json` |
 | External read-only contract inspections | Blend V2 Testnet Pool `get_config`, Reflector Testnet `assets`, Reflector Mainnet `assets` (L`66,190,634`) — **read-only checks only; not customers or endorsements** | `proofs/phase2-external.json` |
 
+## What changes the verdict?
+
+These are controlled checks against the sample contracts. They measure behavior on these cases only.
+
+| Change | Expected result | How to reproduce |
+|---|---|---|
+| Increase the event count from 14 to 15 at 1,024 bytes each | Pass becomes fail, RPC stays green under the recorded conditions | Live CLI verifier |
+| Keep both grants on the same role, reverse order | The caller who goes second traps in either order | Live CLI verifier and offline case 7 |
+| Change only the second grant’s role to AUDITOR | Neither ordering needs a new key | Live CLI verifier and offline case 8 |
+| Write the same fixed counter twice without changing keys | Contention warning, both executions succeed | Offline case 2 |
+| Claim a single-use benefit twice | Contract revert, no footprint race | Offline case 4 |
+| Lose required ledger evidence | Inconclusive | Offline case 5 |
+
+[Run the checks](README.md#offline-vs-live-verification) · [Inspect the offline fixtures](crates/redline-core/tests/concurrency_offline.rs)
+
+A frozen replay needs both a typed storage-limit error and a successful fresh recording showing new or upgraded key access to establish a footprint race. Ambiguous replay failures are inconclusive. A pair can execute successfully and still have an undesirable business outcome. Redline does not verify application-specific invariants or that the two orders return identical values.
+
 ## Checked vs. Trusted / Known Limitations
 
 | Area | Checked deterministically | Trusted / Limitation |

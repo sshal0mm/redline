@@ -1,0 +1,11 @@
+{"case":{"count":5,"payload":400,"expectedBytes":2420,"expectedVerdict":"PASS"},"ledger":6460251,"bytes":2420,"verdict":"PASS","result":"MATCH"}
+{"case":{"count":16,"payload":940,"expectedBytes":16384,"expectedVerdict":"PASS"},"ledger":6460252,"bytes":16384,"verdict":"PASS","result":"MATCH"}
+{"case":{"count":8,"payload":1961,"expectedBytes":16384,"expectedVerdict":"PASS"},"ledger":6460253,"bytes":16384,"verdict":"PASS","result":"MATCH"}
+{"case":{"count":20,"payload":733,"expectedBytes":16400,"expectedVerdict":"FAIL"},"ledger":6460253,"bytes":16400,"verdict":"FAIL","result":"MATCH"}
+{"case":{"count":8,"payload":1965,"expectedBytes":16416,"expectedVerdict":"FAIL"},"ledger":6460254,"bytes":16416,"verdict":"FAIL","result":"MATCH"}
+{"case":{"count":24,"payload":2199,"expectedBytes":54816,"expectedVerdict":"FAIL"},"ledger":6460254,"bytes":54816,"verdict":"FAIL","result":"MATCH"}
+{"case":{"method":"grant_role_racy","roleA":"CURATOR","roleB":"CURATOR","sameRecipient":false,"expectedVerdict":"RACE"},"ledger":6460255,"bytes":0,"verdict":"FAIL","orders":["FOOTPRINT_INVALIDATION_RACE","FOOTPRINT_INVALIDATION_RACE"],"result":"MATCH"}
+{"case":{"method":"grant_role_racy","roleA":"STEWARD","roleB":"STEWARD","sameRecipient":true,"expectedVerdict":"RACE"},"ledger":6460256,"bytes":0,"verdict":"FAIL","orders":["FOOTPRINT_INVALIDATION_RACE","FOOTPRINT_INVALIDATION_RACE"],"result":"MATCH"}
+{"case":{"method":"grant_role_racy","roleA":"ISSUER","roleB":"PROVER","sameRecipient":true,"expectedVerdict":"SAFE"},"ledger":6460256,"bytes":0,"verdict":"PASS","orders":["CONCURRENCY_SAFE","CONCURRENCY_SAFE"],"result":"MATCH"}
+{"case":{"method":"grant_role_safe","roleA":"VERIFIER","roleB":"VERIFIER","sameRecipient":true,"expectedVerdict":"CONTENTION"},"ledger":6460257,"bytes":0,"verdict":"PASS","orders":["WRITE_HOTSPOT_CONTENTION","WRITE_HOTSPOT_CONTENTION"],"result":"MATCH"}
+{"case":{"method":"grant_role_safe","roleA":"SENTINEL","roleB":"SENTINEL","sameRecipient":false,"expectedVerdict":"SAFE"},"ledger":6460257,"bytes":0,"verdict":"PASS","orders":["CONCURRENCY_SAFE","CONCURRENCY_SAFE"],"result":"MATCH"}
