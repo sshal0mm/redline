@@ -1,0 +1,71 @@
+name: Redline Soroban Preflight Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline-tests:
+    name: Offline Unit & Concurrency Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run offline unit, threshold, server-safety, and concurrency replay tests
+        run: cargo test --workspace --locked
+
+  live-preflight:
+    name: Live Testnet Preflight (Read-Only)
+    runs-on: ubuntu-latest
+    needs: offline-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release CLI (locked)
+        run: cargo build -p redline-cli --release --locked
+      - name: Run Redline check preserving exit codes 0 / 1 / 2
+        id: redline
+        shell: bash
+        env:
+          CONTRACT_ID: CBADAE5WUJSOUWNZSWM7H7R3QXY32STKVQOGY2NNJOL564IL3RVCDCZM
+          FUNCTION_NAME: emit_events
+          ARGS_JSON: '[{"type":"u32","value":14},{"type":"u32","value":1024}]'
+          SOURCE_ACCOUNT: GBLYK3UE26G43Z4EGDV2MBIKCTM6RP443KAHIYHJJ7EJZUONKOPWBMDO
+        run: |
+          set +e
+          ./target/release/redline check \
+            --network testnet \
+            --contract "$CONTRACT_ID" \
+            --fn "$FUNCTION_NAME" \
+            --args "$ARGS_JSON" \
+            --source "$SOURCE_ACCOUNT" \
+            --json > redline-report.json 2> redline-stderr.json
+          CODE=$?
+          echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+          if [ ! -s redline-report.json ] && [ -s redline-stderr.json ]; then
+            cp redline-stderr.json redline-report.json
+          fi
+          case "$CODE" in
+            0)
+              echo "::notice::Redline PASS (exit 0) — No violation found in checked constraints."
+              exit 0
+              ;;
+            1)
+              echo "::error::Redline FAIL (exit 1) — Demonstrated cap breach, revert, or footprint race. Alert contract engineers and block merge."
+              exit 1
+              ;;
+            2)
+              echo "::error::Redline INCONCLUSIVE (exit 2) — Invalid input, incomplete evidence, or RPC/protocol error. Do NOT treat as pass; alert CI/ops and contract owner."
+              exit 2
+              ;;
+            *)
+              echo "::error::Redline unexpected exit code ($CODE)."
+              exit "$CODE"
+              ;;
+          esac
+      - name: Upload Redline JSON report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redline-report
+          path: redline-report.json

@@ -1,0 +1,1302 @@
+{
+  "blend_v2_testnet_get_config": {
+    "network": "testnet",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "protocol_version": 30,
+    "latest_ledger": 6444191,
+    "target": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF::get_config",
+    "rpc_sim": {
+      "verdict": "GREEN",
+      "error": null,
+      "min_resource_fee": "6940",
+      "latest_ledger": 6444191,
+      "events_count": 2,
+      "soroban_tx_data_b64": "AAAAAAAAAAIAAAAGAAAAAYgajwzesNwKrY3goZSvRJKRV734h5IiISE40VeKO+HOAAAAFAAAAAEAAAAHpB/FPWdTtsBOsVsCHFUFI2akyODiG8cnAPRhJk7BNQ4AAAAAAAvHIAAAAAAAAAAAAAAAAAAAGxw=",
+      "raw_tx_size_bytes": 144
+    },
+    "redline_verdict": "PASS",
+    "false_green": false,
+    "return_value": "{\"bstop_rate\": 1000000, \"max_positions\": 8, \"min_collateral\": i128(0, 0), \"oracle\": CAZOKR2Y5E2OSWSIBRVZMJ47RUTQPIGVWSAQ2UISGAVC46XKPGDG5PKI, \"status\": 0}",
+    "invoke_error": null,
+    "cpu_insns": 721872,
+    "mem_bytes": 1274123,
+    "events_size_bytes": 0,
+    "footprint": {
+      "read_only": [
+        "ContractData(P, CCEBV..4HGF, LedgerKeyContractInstance)",
+        "ContractCode(a41fc53d..)"
+      ],
+      "read_write": []
+    },
+    "caps": {
+      "latest_ledger": 6444191,
+      "protocol_version": 30,
+      "contract_max_size_bytes": 131072,
+      "tx_max_instructions": 400000000,
+      "tx_memory_limit": 41943040,
+      "tx_max_disk_read_entries": 200,
+      "tx_max_disk_read_bytes": 200000,
+      "tx_max_write_ledger_entries": 200,
+      "tx_max_write_bytes": 132096,
+      "tx_max_contract_events_size_bytes": 16384,
+      "tx_max_size_bytes": 132096,
+      "contract_data_key_size_bytes": 250,
+      "contract_data_entry_size_bytes": 65536,
+      "tx_max_footprint_entries": 400,
+      "min_persistent_entry_ttl": 120960,
+      "min_temp_entry_ttl": 720,
+      "max_entry_ttl": 3110400
+    },
+    "limits": [
+      {
+        "name": "CPU Instructions",
+        "config_key": "tx_max_instructions",
+        "measured": 721872,
+        "limit": 400000000,
+        "unit": "insns",
+        "utilization_pct": 0.18,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Linear Memory",
+        "config_key": "tx_memory_limit",
+        "measured": 1274123,
+        "limit": 41943040,
+        "unit": "bytes",
+        "utilization_pct": 3.04,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": "Enforced by RPC internally, but omitted from response (stellar-rpc#477)"
+      },
+      {
+        "name": "Contract Events Size",
+        "config_key": "tx_max_contract_events_size_bytes",
+        "measured": 0,
+        "limit": 16384,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (stellar-rpc#964)"
+      },
+      {
+        "name": "Max Contract Data Key Size",
+        "config_key": "contract_data_key_size_bytes",
+        "measured": 48,
+        "limit": 250,
+        "unit": "bytes",
+        "utilization_pct": 19.2,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Max Contract Data Entry Size",
+        "config_key": "contract_data_entry_size_bytes",
+        "measured": 0,
+        "limit": 65536,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Write Ledger Entries",
+        "config_key": "tx_max_write_ledger_entries",
+        "measured": 0,
+        "limit": 200,
+        "unit": "entries",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Write Bytes",
+        "config_key": "tx_max_write_bytes",
+        "measured": 0,
+        "limit": 132096,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Disk Read Entries (Footprint)",
+        "config_key": "tx_max_disk_read_entries",
+        "measured": 2,
+        "limit": 200,
+        "unit": "entries",
+        "utilization_pct": 1.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Upper-bound check using total footprint entries"
+      },
+      {
+        "name": "Disk Read Bytes",
+        "config_key": "tx_max_disk_read_bytes",
+        "measured": 0,
+        "limit": 200000,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Total Footprint Entries",
+        "config_key": "tx_max_footprint_entries",
+        "measured": 2,
+        "limit": 400,
+        "unit": "entries",
+        "utilization_pct": 0.5,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "read_only + read_write entries"
+      }
+    ],
+    "cost_breakdown": [
+      {
+        "cost_type": "InstantiateWasmImports",
+        "iterations": 1,
+        "inputs": 49,
+        "cpu": 317341,
+        "cpu_pct": 43.96,
+        "mem": 37376,
+        "mem_pct": 2.93
+      },
+      {
+        "cost_type": "MemAlloc",
+        "iterations": 83,
+        "inputs": 1181606,
+        "cpu": 183709,
+        "cpu_pct": 25.45,
+        "mem": 1182934,
+        "mem_pct": 92.84
+      },
+      {
+        "cost_type": "InstantiateWasmExports",
+        "iterations": 1,
+        "inputs": 31,
+        "cpu": 71953,
+        "cpu_pct": 9.97,
+        "mem": 2222,
+        "mem_pct": 0.17
+      },
+      {
+        "cost_type": "InstantiateWasmInstructions",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 43030,
+        "cpu_pct": 5.96,
+        "mem": 70704,
+        "mem_pct": 5.55
+      },
+      {
+        "cost_type": "ComputeSha256Hash",
+        "iterations": 4,
+        "inputs": 212,
+        "cpu": 26158,
+        "cpu_pct": 3.62,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "ValDeser",
+        "iterations": 4,
+        "inputs": 724,
+        "cpu": 26033,
+        "cpu_pct": 3.61,
+        "mem": 2172,
+        "mem_pct": 0.17
+      },
+      {
+        "cost_type": "MemCpy",
+        "iterations": 159,
+        "inputs": 70929,
+        "cpu": 15521,
+        "cpu_pct": 2.15,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmFunctions",
+        "iterations": 1,
+        "inputs": 187,
+        "cpu": 11038,
+        "cpu_pct": 1.53,
+        "mem": 21348,
+        "mem_pct": 1.68
+      },
+      {
+        "cost_type": "ValSer",
+        "iterations": 42,
+        "inputs": 280,
+        "cpu": 9310,
+        "cpu_pct": 1.29,
+        "mem": 11004,
+        "mem_pct": 0.86
+      },
+      {
+        "cost_type": "WasmInsnExec",
+        "iterations": 1930,
+        "inputs": null,
+        "cpu": 7720,
+        "cpu_pct": 1.07,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "VisitObject",
+        "iterations": 39,
+        "inputs": null,
+        "cpu": 2340,
+        "cpu_pct": 0.32,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InvokeVmFunction",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 1945,
+        "cpu_pct": 0.27,
+        "mem": 14,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmDataSegments",
+        "iterations": 1,
+        "inputs": 8,
+        "cpu": 1439,
+        "cpu_pct": 0.2,
+        "mem": 8102,
+        "mem_pct": 0.64
+      },
+      {
+        "cost_type": "MemCmp",
+        "iterations": 30,
+        "inputs": 485,
+        "cpu": 1367,
+        "cpu_pct": 0.19,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "DispatchHostFunction",
+        "iterations": 4,
+        "inputs": null,
+        "cpu": 1180,
+        "cpu_pct": 0.16,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmDataSegmentBytes",
+        "iterations": 1,
+        "inputs": 9864,
+        "cpu": 1078,
+        "cpu_pct": 0.15,
+        "mem": 9709,
+        "mem_pct": 0.76
+      },
+      {
+        "cost_type": "InstantiateWasmElemSegments",
+        "iterations": 1,
+        "inputs": 1,
+        "cpu": 331,
+        "cpu_pct": 0.05,
+        "mem": 106,
+        "mem_pct": 0.01
+      },
+      {
+        "cost_type": "InstantiateWasmGlobals",
+        "iterations": 1,
+        "inputs": 3,
+        "cpu": 251,
+        "cpu_pct": 0.03,
+        "mem": 160,
+        "mem_pct": 0.01
+      },
+      {
+        "cost_type": "InstantiateWasmTableEntries",
+        "iterations": 1,
+        "inputs": 5,
+        "cpu": 128,
+        "cpu_pct": 0.02,
+        "mem": 40,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmTypes",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 0,
+        "cpu_pct": 0.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      }
+    ],
+    "flamegraph": [
+      {
+        "depth": 0,
+        "label": "contract_frame",
+        "kind": "contract",
+        "total_cpu": 8760712,
+        "self_cpu": 8730521,
+        "total_mem": 2816618,
+        "self_mem": 2814519,
+        "calls": 1
+      },
+      {
+        "depth": 1,
+        "label": "CCEBV..4HGF::get_config",
+        "kind": "contract",
+        "total_cpu": 28958,
+        "self_cpu": 3456,
+        "total_mem": 1993,
+        "self_mem": 78,
+        "calls": 1
+      },
+      {
+        "depth": 1,
+        "label": "symbol_new_from_slice",
+        "kind": "host_fn",
+        "total_cpu": 1010,
+        "self_cpu": 1010,
+        "total_mem": 106,
+        "self_mem": 106,
+        "calls": 1
+      },
+      {
+        "depth": 1,
+        "label": "symbol_len",
+        "kind": "host_fn",
+        "total_cpu": 120,
+        "self_cpu": 120,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 1
+      },
+      {
+        "depth": 1,
+        "label": "symbol_copy_to_slice",
+        "kind": "host_fn",
+        "total_cpu": 103,
+        "self_cpu": 103,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "has_contract_data",
+        "kind": "host_fn",
+        "total_cpu": 13592,
+        "self_cpu": 12858,
+        "total_mem": 1182,
+        "self_mem": 1182,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "map_new_from_linear_memory",
+        "kind": "host_fn",
+        "total_cpu": 8421,
+        "self_cpu": 4657,
+        "total_mem": 653,
+        "self_mem": 328,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "map_unpack_to_linear_memory",
+        "kind": "host_fn",
+        "total_cpu": 2872,
+        "self_cpu": 2872,
+        "total_mem": 80,
+        "self_mem": 80,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "get_contract_data",
+        "kind": "host_fn",
+        "total_cpu": 394,
+        "self_cpu": 394,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "symbol_len",
+        "kind": "host_fn",
+        "total_cpu": 120,
+        "self_cpu": 120,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "symbol_copy_to_slice",
+        "kind": "host_fn",
+        "total_cpu": 103,
+        "self_cpu": 103,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 1
+      },
+      {
+        "depth": 3,
+        "label": "symbol_new_from_slice",
+        "kind": "host_fn",
+        "total_cpu": 3030,
+        "self_cpu": 3030,
+        "total_mem": 325,
+        "self_mem": 325,
+        "calls": 3
+      },
+      {
+        "depth": 3,
+        "label": "obj_cmp",
+        "kind": "host_fn",
+        "total_cpu": 1468,
+        "self_cpu": 1468,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 6
+      }
+    ],
+    "concurrency": null,
+    "diagnostic_events": [
+      "[ok] [\"fn_call\", bytes(32B), \"get_config\"] -> void",
+      "[ok] [\"fn_return\", \"get_config\"] -> {\"bstop_rate\": 1000000, \"max_positions\": 8, \"min_collateral\": i128(0, 0), \"oracle\": CAZOKR2Y5E2OSWSIBRVZMJ47RUTQPIGVWSAQ2UISGAVC46XKPGDG5PKI, \"status\": 0}"
+    ]
+  },
+  "reflector_testnet_assets": {
+    "network": "testnet",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "protocol_version": 30,
+    "latest_ledger": 6444191,
+    "target": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63::assets",
+    "rpc_sim": {
+      "verdict": "GREEN",
+      "error": null,
+      "min_resource_fee": "8219",
+      "latest_ledger": 6444191,
+      "events_count": 2,
+      "soroban_tx_data_b64": "AAAAAAAAAAIAAAAGAAAAAbDspE55t8WuEPt1zFws+tftR+5rM7N62QAw8PXYU5iYAAAAFAAAAAEAAAAHJfwwYGXLubBUYdt47CWYAsuRYFO6Wzq5EbCnLdGoFDkAAAAAAAuJ8AAAAAAAAAAAAAAAAAAAIBs=",
+      "raw_tx_size_bytes": 140
+    },
+    "redline_verdict": "PASS",
+    "false_green": false,
+    "return_value": "[[\"Other\", \"BTC\"], [\"Other\", \"ETH\"], [\"Other\", \"USDT\"], [\"Other\", \"XRP\"], [\"Other\", \"SOL\"], [\"Other\", \"USDC\"], [\"Other\", \"ADA\"], [\"Other\", \"AVAX\"], [\"Other\", \"DOT\"], [\"Other\", \"MATIC\"], [\"Other\", \"LINK\"], [\"Other\", \"DAI\"], [\"Other\", \"ATOM\"], [\"Other\", \"XLM\"], [\"Other\", \"UNI\"], [\"Other\", \"EURC\"]]",
+    "invoke_error": null,
+    "cpu_insns": 706208,
+    "mem_bytes": 239615,
+    "events_size_bytes": 0,
+    "footprint": {
+      "read_only": [
+        "ContractData(P, CCYOZ..RN63, LedgerKeyContractInstance)",
+        "ContractCode(25fc3060..)"
+      ],
+      "read_write": []
+    },
+    "caps": {
+      "latest_ledger": 6444191,
+      "protocol_version": 30,
+      "contract_max_size_bytes": 131072,
+      "tx_max_instructions": 400000000,
+      "tx_memory_limit": 41943040,
+      "tx_max_disk_read_entries": 200,
+      "tx_max_disk_read_bytes": 200000,
+      "tx_max_write_ledger_entries": 200,
+      "tx_max_write_bytes": 132096,
+      "tx_max_contract_events_size_bytes": 16384,
+      "tx_max_size_bytes": 132096,
+      "contract_data_key_size_bytes": 250,
+      "contract_data_entry_size_bytes": 65536,
+      "tx_max_footprint_entries": 400,
+      "min_persistent_entry_ttl": 120960,
+      "min_temp_entry_ttl": 720,
+      "max_entry_ttl": 3110400
+    },
+    "limits": [
+      {
+        "name": "CPU Instructions",
+        "config_key": "tx_max_instructions",
+        "measured": 706208,
+        "limit": 400000000,
+        "unit": "insns",
+        "utilization_pct": 0.18,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Linear Memory",
+        "config_key": "tx_memory_limit",
+        "measured": 239615,
+        "limit": 41943040,
+        "unit": "bytes",
+        "utilization_pct": 0.57,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": "Enforced by RPC internally, but omitted from response (stellar-rpc#477)"
+      },
+      {
+        "name": "Contract Events Size",
+        "config_key": "tx_max_contract_events_size_bytes",
+        "measured": 0,
+        "limit": 16384,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (stellar-rpc#964)"
+      },
+      {
+        "name": "Max Contract Data Key Size",
+        "config_key": "contract_data_key_size_bytes",
+        "measured": 48,
+        "limit": 250,
+        "unit": "bytes",
+        "utilization_pct": 19.2,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Max Contract Data Entry Size",
+        "config_key": "contract_data_entry_size_bytes",
+        "measured": 0,
+        "limit": 65536,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Write Ledger Entries",
+        "config_key": "tx_max_write_ledger_entries",
+        "measured": 0,
+        "limit": 200,
+        "unit": "entries",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Write Bytes",
+        "config_key": "tx_max_write_bytes",
+        "measured": 0,
+        "limit": 132096,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Disk Read Entries (Footprint)",
+        "config_key": "tx_max_disk_read_entries",
+        "measured": 2,
+        "limit": 200,
+        "unit": "entries",
+        "utilization_pct": 1.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Upper-bound check using total footprint entries"
+      },
+      {
+        "name": "Disk Read Bytes",
+        "config_key": "tx_max_disk_read_bytes",
+        "measured": 0,
+        "limit": 200000,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Total Footprint Entries",
+        "config_key": "tx_max_footprint_entries",
+        "measured": 2,
+        "limit": 400,
+        "unit": "entries",
+        "utilization_pct": 0.5,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "read_only + read_write entries"
+      }
+    ],
+    "cost_breakdown": [
+      {
+        "cost_type": "InstantiateWasmImports",
+        "iterations": 1,
+        "inputs": 39,
+        "cpu": 252578,
+        "cpu_pct": 35.77,
+        "mem": 29748,
+        "mem_pct": 12.41
+      },
+      {
+        "cost_type": "MemAlloc",
+        "iterations": 267,
+        "inputs": 122644,
+        "cpu": 131166,
+        "cpu_pct": 18.57,
+        "mem": 126916,
+        "mem_pct": 52.97
+      },
+      {
+        "cost_type": "ValDeser",
+        "iterations": 4,
+        "inputs": 3292,
+        "cpu": 113687,
+        "cpu_pct": 16.1,
+        "mem": 9876,
+        "mem_pct": 4.12
+      },
+      {
+        "cost_type": "InstantiateWasmExports",
+        "iterations": 1,
+        "inputs": 25,
+        "cpu": 58027,
+        "cpu_pct": 8.22,
+        "mem": 1792,
+        "mem_pct": 0.75
+      },
+      {
+        "cost_type": "InstantiateWasmInstructions",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 43030,
+        "cpu_pct": 6.09,
+        "mem": 70704,
+        "mem_pct": 29.51
+      },
+      {
+        "cost_type": "ValSer",
+        "iterations": 180,
+        "inputs": 740,
+        "cpu": 39809,
+        "cpu_pct": 5.64,
+        "mem": 45780,
+        "mem_pct": 19.11
+      },
+      {
+        "cost_type": "ComputeSha256Hash",
+        "iterations": 4,
+        "inputs": 212,
+        "cpu": 26158,
+        "cpu_pct": 3.7,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "MemCpy",
+        "iterations": 342,
+        "inputs": 58251,
+        "cpu": 21594,
+        "cpu_pct": 3.06,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmFunctions",
+        "iterations": 1,
+        "inputs": 106,
+        "cpu": 6257,
+        "cpu_pct": 0.89,
+        "mem": 12101,
+        "mem_pct": 5.05
+      },
+      {
+        "cost_type": "VisitObject",
+        "iterations": 99,
+        "inputs": null,
+        "cpu": 5940,
+        "cpu_pct": 0.84,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "WasmInsnExec",
+        "iterations": 603,
+        "inputs": null,
+        "cpu": 2412,
+        "cpu_pct": 0.34,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InvokeVmFunction",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 1945,
+        "cpu_pct": 0.28,
+        "mem": 14,
+        "mem_pct": 0.01
+      },
+      {
+        "cost_type": "MemCmp",
+        "iterations": 29,
+        "inputs": 412,
+        "cpu": 1314,
+        "cpu_pct": 0.19,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmDataSegments",
+        "iterations": 1,
+        "inputs": 5,
+        "cpu": 899,
+        "cpu_pct": 0.13,
+        "mem": 5063,
+        "mem_pct": 2.11
+      },
+      {
+        "cost_type": "DispatchHostFunction",
+        "iterations": 3,
+        "inputs": null,
+        "cpu": 885,
+        "cpu_pct": 0.13,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmDataSegmentBytes",
+        "iterations": 1,
+        "inputs": 3116,
+        "cpu": 340,
+        "cpu_pct": 0.05,
+        "mem": 3067,
+        "mem_pct": 1.28
+      },
+      {
+        "cost_type": "InstantiateWasmGlobals",
+        "iterations": 1,
+        "inputs": 2,
+        "cpu": 167,
+        "cpu_pct": 0.02,
+        "mem": 106,
+        "mem_pct": 0.04
+      },
+      {
+        "cost_type": "InstantiateWasmTableEntries",
+        "iterations": 1,
+        "inputs": 0,
+        "cpu": 0,
+        "cpu_pct": 0.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmTypes",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 0,
+        "cpu_pct": 0.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmElemSegments",
+        "iterations": 1,
+        "inputs": 0,
+        "cpu": 0,
+        "cpu_pct": 0.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      }
+    ],
+    "flamegraph": [
+      {
+        "depth": 0,
+        "label": "contract_frame",
+        "kind": "contract",
+        "total_cpu": 4027313,
+        "self_cpu": 3959350,
+        "total_mem": 844489,
+        "self_mem": 835532,
+        "calls": 1
+      },
+      {
+        "depth": 1,
+        "label": "CCYOZ..RN63::assets",
+        "kind": "contract",
+        "total_cpu": 67963,
+        "self_cpu": 3456,
+        "total_mem": 8957,
+        "self_mem": 78,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "has_contract_data",
+        "kind": "host_fn",
+        "total_cpu": 59742,
+        "self_cpu": 55238,
+        "total_mem": 8777,
+        "self_mem": 8777,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "string_new_from_linear_memory",
+        "kind": "host_fn",
+        "total_cpu": 3025,
+        "self_cpu": 3025,
+        "total_mem": 102,
+        "self_mem": 102,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "get_contract_data",
+        "kind": "host_fn",
+        "total_cpu": 1740,
+        "self_cpu": 768,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 1
+      },
+      {
+        "depth": 3,
+        "label": "obj_cmp",
+        "kind": "host_fn",
+        "total_cpu": 5476,
+        "self_cpu": 5476,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 21
+      }
+    ],
+    "concurrency": null,
+    "diagnostic_events": [
+      "[ok] [\"fn_call\", bytes(32B), \"assets\"] -> void",
+      "[ok] [\"fn_return\", \"assets\"] -> [[\"Other\", \"BTC\"], [\"Other\", \"ETH\"], [\"Other\", \"USDT\"], [\"Other\", \"XRP\"], [\"Other\", \"SOL\"], [\"Other\", \"USDC\"], [\"Other\", \"ADA\"], [\"Other\", \"AVAX\"], [\"Other\", \"DOT\"], [\"Other\", \"MATIC\"], [\"Other\", \"LINK\"], [\"Other\", \"DAI\"], [\"Other\", \"ATOM\"], [\"Other\", \"XLM\"], [\"Other\", \"UNI\"], [\"Other\", \"EURC\"]]"
+    ]
+  },
+  "reflector_mainnet_assets": {
+    "network": "mainnet",
+    "rpc_url": "https://mainnet.sorobanrpc.com",
+    "protocol_version": 30,
+    "latest_ledger": 66190634,
+    "target": "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN::assets",
+    "rpc_sim": {
+      "verdict": "GREEN",
+      "error": null,
+      "min_resource_fee": "8216",
+      "latest_ledger": 66190634,
+      "events_count": 2,
+      "soroban_tx_data_b64": "AAAAAAAAAAIAAAAGAAAAAQqcwtIg/YBbNNmtGbhNe8Rgt3pf4V5u9+ryss1eStu+AAAAFAAAAAEAAAAHJfwwYGXLubBUYdt47CWYAsuRYFO6Wzq5EbCnLdGoFDkAAAAAAAtgeQAAAAAAAAAAAAAAAAAAIBg=",
+      "raw_tx_size_bytes": 140
+    },
+    "redline_verdict": "PASS",
+    "false_green": false,
+    "return_value": "[[\"Other\", \"BTC\"], [\"Other\", \"ETH\"], [\"Other\", \"USDT\"], [\"Other\", \"XRP\"], [\"Other\", \"SOL\"], [\"Other\", \"USDC\"], [\"Other\", \"ADA\"], [\"Other\", \"AVAX\"], [\"Other\", \"DOT\"], [\"Other\", \"MATIC\"], [\"Other\", \"LINK\"], [\"Other\", \"DAI\"], [\"Other\", \"ATOM\"], [\"Other\", \"XLM\"], [\"Other\", \"UNI\"], [\"Other\", \"EURC\"]]",
+    "invoke_error": null,
+    "cpu_insns": 695593,
+    "mem_bytes": 237599,
+    "events_size_bytes": 0,
+    "footprint": {
+      "read_only": [
+        "ContractData(P, CAFJZ..4DLN, LedgerKeyContractInstance)",
+        "ContractCode(25fc3060..)"
+      ],
+      "read_write": []
+    },
+    "caps": {
+      "latest_ledger": 66190634,
+      "protocol_version": 30,
+      "contract_max_size_bytes": 131072,
+      "tx_max_instructions": 400000000,
+      "tx_memory_limit": 41943040,
+      "tx_max_disk_read_entries": 200,
+      "tx_max_disk_read_bytes": 200000,
+      "tx_max_write_ledger_entries": 200,
+      "tx_max_write_bytes": 132096,
+      "tx_max_contract_events_size_bytes": 16384,
+      "tx_max_size_bytes": 132096,
+      "contract_data_key_size_bytes": 250,
+      "contract_data_entry_size_bytes": 65536,
+      "tx_max_footprint_entries": 400,
+      "min_persistent_entry_ttl": 2073600,
+      "min_temp_entry_ttl": 17280,
+      "max_entry_ttl": 3110400
+    },
+    "limits": [
+      {
+        "name": "CPU Instructions",
+        "config_key": "tx_max_instructions",
+        "measured": 695593,
+        "limit": 400000000,
+        "unit": "insns",
+        "utilization_pct": 0.17,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Linear Memory",
+        "config_key": "tx_memory_limit",
+        "measured": 237599,
+        "limit": 41943040,
+        "unit": "bytes",
+        "utilization_pct": 0.57,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": "Enforced by RPC internally, but omitted from response (stellar-rpc#477)"
+      },
+      {
+        "name": "Contract Events Size",
+        "config_key": "tx_max_contract_events_size_bytes",
+        "measured": 0,
+        "limit": 16384,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (stellar-rpc#964)"
+      },
+      {
+        "name": "Max Contract Data Key Size",
+        "config_key": "contract_data_key_size_bytes",
+        "measured": 48,
+        "limit": 250,
+        "unit": "bytes",
+        "utilization_pct": 19.2,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Max Contract Data Entry Size",
+        "config_key": "contract_data_entry_size_bytes",
+        "measured": 0,
+        "limit": 65536,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Write Ledger Entries",
+        "config_key": "tx_max_write_ledger_entries",
+        "measured": 0,
+        "limit": 200,
+        "unit": "entries",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Write Bytes",
+        "config_key": "tx_max_write_bytes",
+        "measured": 0,
+        "limit": 132096,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": true,
+        "detail": null
+      },
+      {
+        "name": "Disk Read Entries (Footprint)",
+        "config_key": "tx_max_disk_read_entries",
+        "measured": 2,
+        "limit": 200,
+        "unit": "entries",
+        "utilization_pct": 1.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Upper-bound check using total footprint entries"
+      },
+      {
+        "name": "Disk Read Bytes",
+        "config_key": "tx_max_disk_read_bytes",
+        "measured": 0,
+        "limit": 200000,
+        "unit": "bytes",
+        "utilization_pct": 0.0,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "Not enforced by RPC simulateTransaction (rs-soroban-env#1734)"
+      },
+      {
+        "name": "Total Footprint Entries",
+        "config_key": "tx_max_footprint_entries",
+        "measured": 2,
+        "limit": 400,
+        "unit": "entries",
+        "utilization_pct": 0.5,
+        "passed": true,
+        "rpc_enforced": false,
+        "detail": "read_only + read_write entries"
+      }
+    ],
+    "cost_breakdown": [
+      {
+        "cost_type": "InstantiateWasmImports",
+        "iterations": 1,
+        "inputs": 39,
+        "cpu": 252578,
+        "cpu_pct": 36.31,
+        "mem": 29748,
+        "mem_pct": 12.52
+      },
+      {
+        "cost_type": "MemAlloc",
+        "iterations": 251,
+        "inputs": 121124,
+        "cpu": 124032,
+        "cpu_pct": 17.83,
+        "mem": 125140,
+        "mem_pct": 52.67
+      },
+      {
+        "cost_type": "ValDeser",
+        "iterations": 4,
+        "inputs": 3212,
+        "cpu": 110956,
+        "cpu_pct": 15.95,
+        "mem": 9636,
+        "mem_pct": 4.06
+      },
+      {
+        "cost_type": "InstantiateWasmExports",
+        "iterations": 1,
+        "inputs": 25,
+        "cpu": 58027,
+        "cpu_pct": 8.34,
+        "mem": 1792,
+        "mem_pct": 0.75
+      },
+      {
+        "cost_type": "InstantiateWasmInstructions",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 43030,
+        "cpu_pct": 6.19,
+        "mem": 70704,
+        "mem_pct": 29.76
+      },
+      {
+        "cost_type": "ValSer",
+        "iterations": 180,
+        "inputs": 740,
+        "cpu": 39809,
+        "cpu_pct": 5.72,
+        "mem": 45780,
+        "mem_pct": 19.27
+      },
+      {
+        "cost_type": "ComputeSha256Hash",
+        "iterations": 4,
+        "inputs": 212,
+        "cpu": 26158,
+        "cpu_pct": 3.76,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "MemCpy",
+        "iterations": 326,
+        "inputs": 57627,
+        "cpu": 20844,
+        "cpu_pct": 3.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmFunctions",
+        "iterations": 1,
+        "inputs": 106,
+        "cpu": 6257,
+        "cpu_pct": 0.9,
+        "mem": 12101,
+        "mem_pct": 5.09
+      },
+      {
+        "cost_type": "VisitObject",
+        "iterations": 99,
+        "inputs": null,
+        "cpu": 5940,
+        "cpu_pct": 0.85,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "WasmInsnExec",
+        "iterations": 603,
+        "inputs": null,
+        "cpu": 2412,
+        "cpu_pct": 0.35,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InvokeVmFunction",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 1945,
+        "cpu_pct": 0.28,
+        "mem": 14,
+        "mem_pct": 0.01
+      },
+      {
+        "cost_type": "MemCmp",
+        "iterations": 29,
+        "inputs": 412,
+        "cpu": 1314,
+        "cpu_pct": 0.19,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmDataSegments",
+        "iterations": 1,
+        "inputs": 5,
+        "cpu": 899,
+        "cpu_pct": 0.13,
+        "mem": 5063,
+        "mem_pct": 2.13
+      },
+      {
+        "cost_type": "DispatchHostFunction",
+        "iterations": 3,
+        "inputs": null,
+        "cpu": 885,
+        "cpu_pct": 0.13,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmDataSegmentBytes",
+        "iterations": 1,
+        "inputs": 3116,
+        "cpu": 340,
+        "cpu_pct": 0.05,
+        "mem": 3067,
+        "mem_pct": 1.29
+      },
+      {
+        "cost_type": "InstantiateWasmGlobals",
+        "iterations": 1,
+        "inputs": 2,
+        "cpu": 167,
+        "cpu_pct": 0.02,
+        "mem": 106,
+        "mem_pct": 0.04
+      },
+      {
+        "cost_type": "InstantiateWasmTableEntries",
+        "iterations": 1,
+        "inputs": 0,
+        "cpu": 0,
+        "cpu_pct": 0.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmTypes",
+        "iterations": 1,
+        "inputs": null,
+        "cpu": 0,
+        "cpu_pct": 0.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      },
+      {
+        "cost_type": "InstantiateWasmElemSegments",
+        "iterations": 1,
+        "inputs": 0,
+        "cpu": 0,
+        "cpu_pct": 0.0,
+        "mem": 0,
+        "mem_pct": 0.0
+      }
+    ],
+    "flamegraph": [
+      {
+        "depth": 0,
+        "label": "contract_frame",
+        "kind": "contract",
+        "total_cpu": 4016718,
+        "self_cpu": 3956523,
+        "total_mem": 842553,
+        "self_mem": 834908,
+        "calls": 1
+      },
+      {
+        "depth": 1,
+        "label": "CAFJZ..4DLN::assets",
+        "kind": "contract",
+        "total_cpu": 60195,
+        "self_cpu": 3456,
+        "total_mem": 7645,
+        "self_mem": 78,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "has_contract_data",
+        "kind": "host_fn",
+        "total_cpu": 51974,
+        "self_cpu": 47470,
+        "total_mem": 7465,
+        "self_mem": 7465,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "string_new_from_linear_memory",
+        "kind": "host_fn",
+        "total_cpu": 3025,
+        "self_cpu": 3025,
+        "total_mem": 102,
+        "self_mem": 102,
+        "calls": 1
+      },
+      {
+        "depth": 2,
+        "label": "get_contract_data",
+        "kind": "host_fn",
+        "total_cpu": 1740,
+        "self_cpu": 768,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 1
+      },
+      {
+        "depth": 3,
+        "label": "obj_cmp",
+        "kind": "host_fn",
+        "total_cpu": 5476,
+        "self_cpu": 5476,
+        "total_mem": 0,
+        "self_mem": 0,
+        "calls": 21
+      }
+    ],
+    "concurrency": null,
+    "diagnostic_events": [
+      "[ok] [\"fn_call\", bytes(32B), \"assets\"] -> void",
+      "[ok] [\"fn_return\", \"assets\"] -> [[\"Other\", \"BTC\"], [\"Other\", \"ETH\"], [\"Other\", \"USDT\"], [\"Other\", \"XRP\"], [\"Other\", \"SOL\"], [\"Other\", \"USDC\"], [\"Other\", \"ADA\"], [\"Other\", \"AVAX\"], [\"Other\", \"DOT\"], [\"Other\", \"MATIC\"], [\"Other\", \"LINK\"], [\"Other\", \"DAI\"], [\"Other\", \"ATOM\"], [\"Other\", \"XLM\"], [\"Other\", \"UNI\"], [\"Other\", \"EURC\"]]"
+    ]
+  }
+}

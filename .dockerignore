@@ -1,0 +1,12 @@
+*
+!Cargo.toml
+!Cargo.lock
+!crates/
+!contracts/
+!web/
+web/dist
+web/node_modules
+**/target
+**/.env*
+**/*.key
+**/*.pem
