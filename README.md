@@ -4,13 +4,17 @@
 
 Our contract tried to emit 18 events. Only 14 fit. Redline shows Soroban developers exactly where a call crosses a network limit and when one transaction can break another, before anyone signs.
 
-[**Try Redline →**](https://redline.sshal0mm.dev) · [Watch the 82-second demo](https://www.youtube.com/watch?v=xQN0oraoxYQ) · [Captions and MP4](https://github.com/sshal0mm/redline/releases/tag/demo-v6)
+[**Try Redline →**](https://redline.sshal0mm.dev) 
+· [Watch the 82-second demo](https://www.youtube.com/watch?v=xQN0oraoxYQ) 
+· [Captions and MP4](https://github.com/sshal0mm/redline/releases/tag/demo-v6)
 
 Built by Null Labs for [Stellar Hacks: Full Orbit](https://dorahacks.io/build/56736).
 
 ## Verify Redline in one click
 
-Select **Verify Redline** in the inspector. It runs seven read-only checks on two public Testnet contracts. No wallet, installation or funds required.
+Select **Verify Redline** in the inspector. 
+
+It runs seven read-only checks on two public Testnet contracts. No wallet, installation or funds required.
 
 - **Change the count.** RPC passed both simulations. Redline showed that 14 events fit with 872 bytes left and 15 exceeded the cap by 236 bytes.
 - **Change only the second role.** Keep the contract, function and callers fixed. Two grants for the same role broke the second call in either order. With different roles, both orders succeeded in replay.
@@ -19,7 +23,9 @@ Select **Verify Redline** in the inspector. It runs seven read-only checks on tw
 
 Expand a row for its inputs, ledger and execution evidence. Choose **Download report** to save the seven results as JSON. **Matched** means the live check agreed with the expected outcome. A red **FAIL** can be exactly what we expected. Open **Examples** for recorded transactions and **Custom inspector** to check your own call.
 
-[Run locally](#how-to-run) · [Inspect the verification logic](web/src/verification.ts) · [Check the Testnet evidence](CLAIMS.md)
+[Run locally](#how-to-run) 
+· [Inspect the verification logic](web/src/verification.ts) 
+· [Check the Testnet evidence](CLAIMS.md)
 
 ## Three developer reports that shaped Redline
 
@@ -42,11 +48,15 @@ docker build -t redline .
 docker run --rm -p 127.0.0.1:8787:8787 redline
 ```
 
-Open [localhost:8787](http://127.0.0.1:8787) and choose **Examples → Events cap**. The Docker image runs in hosted mode with custom RPC URLs disabled.
+Open [localhost:8787](http://127.0.0.1:8787) and choose **Examples → Events cap**. 
+
+The Docker image runs in hosted mode with custom RPC URLs disabled.
 
 ### Native CLI and web inspector
 
-From the repository root, use Rust 1.99 with Cargo, Node.js 22.12+ and npm. No environment variables, wallet, API key or funded account are required. The first build downloads dependencies. The inspector opens with recorded Testnet evidence. Live checks send public inputs to Stellar RPC.
+From the repository root, use Rust 1.99 with Cargo, Node.js 22.12+ and npm. 
+
+No environment variables, wallet, API key or funded account are required. The first build downloads dependencies. The inspector opens with recorded Testnet evidence. Live checks send public inputs to Stellar RPC.
 
 ```sh
 cargo build -p redline-cli --release --locked && (cd web && npm ci && npm run build) && ./target/release/redline serve --port 8787
