@@ -49,12 +49,71 @@ export type Outcome = {
   observation: string;
   report?: RedlineReport;
 };
-export function compare(c: (typeof cases)[number], r: RedlineReport): Outcome {
+// Mirror engine.rs compute_input_digest for the seven fixed public fixtures.
+// This checks request correlation, not server authenticity.
+async function expectedInput(c: (typeof cases)[number], endpoint: string) {
+  const q = c.request;
+  const pair = "args_b" in q ? q : undefined;
+  const fields = [
+    q.network,
+    endpoint,
+    "",
+    q.contract,
+    q.function,
+    JSON.stringify(q.args),
+    q.source,
+    pair ? "1" : "0",
+    pair ? JSON.stringify(pair.args_b) : "",
+    pair?.source_b ?? "",
+    pair?.check_reverse_order ? "1" : "0",
+    "0",
+  ];
+  const bytes: number[] = [];
+  for (const value of fields) {
+    const field = new TextEncoder().encode(value);
+    const length = new Uint8Array(8);
+    new DataView(length.buffer).setBigUint64(0, BigInt(field.length));
+    bytes.push(...length, ...field);
+  }
+  const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(bytes));
+  return Array.from(new Uint8Array(digest), (x) =>
+    x.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+export async function compare(
+  c: (typeof cases)[number],
+  r: RedlineReport,
+  responseTime = Date.now(),
+): Promise<Outcome> {
   const unavailable = (observation: string): Outcome => ({
     status: "Unavailable",
     observation,
     report: r,
   });
+  const changed = (observation: string): Outcome => ({
+    status: "Changed",
+    observation,
+    report: r,
+  });
+  const p = r.provenance;
+  if (!p?.input_digest || !p.rpc_endpoint || !crypto.subtle)
+    return unavailable("Cannot verify inputs");
+  if (p.input_digest !== (await expectedInput(c, p.rpc_endpoint)))
+    return unavailable("Response for different inputs");
+  const time = Date.parse(p.analyzed_at_utc);
+  if (
+    !Number.isFinite(time) ||
+    !Number.isFinite(responseTime) ||
+    Math.abs(responseTime - time) > 300000
+  )
+    return unavailable("Stale or undated response");
+  if (
+    p.network !== r.network ||
+    p.protocol_version !== r.protocol_version ||
+    p.latest_ledger !== r.latest_ledger
+  )
+    return unavailable("Inconsistent provenance");
   const required = ["rpc_comparison", "host_execution", "limits"];
   if (c.bytes === null) required.push("concurrency");
   if (
@@ -112,6 +171,25 @@ export function compare(c: (typeof cases)[number], r: RedlineReport): Outcome {
       )
     )
       return unavailable("Incomplete replay");
+    if (
+      fail &&
+      r.concurrency?.verdict === "CONCURRENCY_SAFE" &&
+      traces.every(
+        (t) => t.verdict === "CONCURRENCY_SAFE" && t.tx_b_on_s1 === "SUCCESS",
+      )
+    )
+      return changed("Expected race did not reproduce");
+    if (!fail) {
+      for (const t of traces) {
+        if (
+          !Array.isArray(t.shared_write_keys) ||
+          !Array.isArray(t.shared_read_write_keys)
+        )
+          return unavailable("Missing overlap evidence");
+        if (t.shared_write_keys.length || t.shared_read_write_keys.length)
+          return changed("Unexpected overlap");
+      }
+    }
     if (fail) {
       // Verify the indexed fixture, including its initial slot, in each order.
       // The original state can advance between runs, so do not hardcode an index.

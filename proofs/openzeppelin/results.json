@@ -1,0 +1,156 @@
+{
+  "WLISTED": {
+    "verdict": "FOOTPRINT_INVALIDATION_RACE",
+    "tx_a_on_s0": "SUCCESS",
+    "tx_b_on_s0": "SUCCESS",
+    "tx_b_enforcing_on_s0": "SUCCESS",
+    "tx_b_on_s1": "TRAPPED",
+    "recovery": {
+      "status": "SUCCESS",
+      "indexed_slots": null
+    },
+    "order_traces": [
+      {
+        "verdict": "FOOTPRINT_INVALIDATION_RACE",
+        "tx_a_on_s0": "SUCCESS",
+        "tx_b_on_s0": "SUCCESS",
+        "tx_b_enforcing_on_s0": "SUCCESS",
+        "tx_b_on_s1": "TRAPPED",
+        "recovery": {
+          "status": "SUCCESS",
+          "indexed_slots": null
+        },
+        "tested_order": "A -> B",
+        "untested_scope": [
+          "Multi-transaction (>2) mempool reorderings were not tested",
+          "Cross-ledger TTL expiration and unrelated concurrent transactions were not tested"
+        ],
+        "shared_write_keys": [
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"ExistingRoles\"])",
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 0, \"role\": \"WLISTED\"}])",
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccountsCount\", \"WLISTED\"])"
+        ],
+        "shared_read_write_keys": [],
+        "newly_required_keys": [
+          "RW: ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}])"
+        ],
+        "missing_footprint_key": "[err] [\"error\", Storage(ExceededLimit)] -> [\"trying to access contract data key outside of the footprint\", CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}]]",
+        "trap_message": "[err] [\"error\", Storage(ExceededLimit)] -> [\"trying to access contract data key outside of the footprint\", CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}]]",
+        "recommendation": "Wait for the first transaction to confirm, then re-simulate and prepare the second against the updated state before signing.",
+        "summary": "The first caller and the second caller both succeeded on unchanged S0 (including enforcing control for the second caller), but after the first caller committed (3 shared write key(s)), the second caller's frozen footprint trapped on S1 with out-of-footprint access (order: A -> B)."
+      },
+      {
+        "verdict": "FOOTPRINT_INVALIDATION_RACE",
+        "tx_a_on_s0": "SUCCESS",
+        "tx_b_on_s0": "SUCCESS",
+        "tx_b_enforcing_on_s0": "SUCCESS",
+        "tx_b_on_s1": "TRAPPED",
+        "recovery": {
+          "status": "SUCCESS",
+          "indexed_slots": null
+        },
+        "tested_order": "B -> A",
+        "untested_scope": [
+          "Multi-transaction (>2) mempool reorderings were not tested",
+          "Cross-ledger TTL expiration and unrelated concurrent transactions were not tested"
+        ],
+        "shared_write_keys": [
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"ExistingRoles\"])",
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 0, \"role\": \"WLISTED\"}])",
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccountsCount\", \"WLISTED\"])"
+        ],
+        "shared_read_write_keys": [],
+        "newly_required_keys": [
+          "RW: ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}])"
+        ],
+        "missing_footprint_key": "[err] [\"error\", Storage(ExceededLimit)] -> [\"trying to access contract data key outside of the footprint\", CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}]]",
+        "trap_message": "[err] [\"error\", Storage(ExceededLimit)] -> [\"trying to access contract data key outside of the footprint\", CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}]]",
+        "recommendation": "Wait for the first transaction to confirm, then re-simulate and prepare the second against the updated state before signing.",
+        "summary": "The first caller and the second caller both succeeded on unchanged S0 (including enforcing control for the second caller), but after the first caller committed (3 shared write key(s)), the second caller's frozen footprint trapped on S1 with out-of-footprint access (order: B -> A)."
+      }
+    ],
+    "tested_order": "A -> B and B -> A",
+    "untested_scope": [
+      "Multi-transaction (>2) mempool reorderings were not tested",
+      "Cross-ledger TTL expiration and unrelated concurrent transactions were not tested"
+    ],
+    "shared_write_keys": [
+      "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"ExistingRoles\"])",
+      "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 0, \"role\": \"WLISTED\"}])",
+      "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccountsCount\", \"WLISTED\"])"
+    ],
+    "shared_read_write_keys": [],
+    "newly_required_keys": [
+      "RW: ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}])"
+    ],
+    "missing_footprint_key": "[err] [\"error\", Storage(ExceededLimit)] -> [\"trying to access contract data key outside of the footprint\", CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}]]",
+    "trap_message": "[err] [\"error\", Storage(ExceededLimit)] -> [\"trying to access contract data key outside of the footprint\", CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"RoleAccounts\", {\"index\": 1, \"role\": \"WLISTED\"}]]",
+    "recommendation": "Wait for the first transaction to confirm, then re-simulate and prepare the second against the updated state before signing.",
+    "summary": "Both orders tested (A -> B: FOOTPRINT_INVALIDATION_RACE, B -> A: FOOTPRINT_INVALIDATION_RACE). The first caller and the second caller both succeeded on unchanged S0 (including enforcing control for the second caller), but after the first caller committed (3 shared write key(s)), the second caller's frozen footprint trapped on S1 with out-of-footprint access (order: A -> B)."
+  },
+  "AUDITOR": {
+    "verdict": "WRITE_HOTSPOT_CONTENTION",
+    "tx_a_on_s0": "SUCCESS",
+    "tx_b_on_s0": "SUCCESS",
+    "tx_b_enforcing_on_s0": "SUCCESS",
+    "tx_b_on_s1": "SUCCESS",
+    "order_traces": [
+      {
+        "verdict": "WRITE_HOTSPOT_CONTENTION",
+        "tx_a_on_s0": "SUCCESS",
+        "tx_b_on_s0": "SUCCESS",
+        "tx_b_enforcing_on_s0": "SUCCESS",
+        "tx_b_on_s1": "SUCCESS",
+        "tested_order": "A -> B",
+        "untested_scope": [
+          "Multi-transaction (>2) mempool reorderings were not tested",
+          "Cross-ledger TTL expiration and unrelated concurrent transactions were not tested"
+        ],
+        "shared_write_keys": [
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"ExistingRoles\"])"
+        ],
+        "shared_read_write_keys": [],
+        "newly_required_keys": [],
+        "missing_footprint_key": null,
+        "trap_message": null,
+        "recommendation": "Both calls succeeded on S1, but overlapping write keys can serialize concurrent transactions within the same ledger. Consider sharding or sequential submission under load.",
+        "summary": "The second caller succeeded on S1 (order: A -> B), but 1 shared write key(s) overlap and may serialize concurrent transactions inside a ledger."
+      },
+      {
+        "verdict": "WRITE_HOTSPOT_CONTENTION",
+        "tx_a_on_s0": "SUCCESS",
+        "tx_b_on_s0": "SUCCESS",
+        "tx_b_enforcing_on_s0": "SUCCESS",
+        "tx_b_on_s1": "SUCCESS",
+        "tested_order": "B -> A",
+        "untested_scope": [
+          "Multi-transaction (>2) mempool reorderings were not tested",
+          "Cross-ledger TTL expiration and unrelated concurrent transactions were not tested"
+        ],
+        "shared_write_keys": [
+          "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"ExistingRoles\"])"
+        ],
+        "shared_read_write_keys": [],
+        "newly_required_keys": [],
+        "missing_footprint_key": null,
+        "trap_message": null,
+        "recommendation": "Both calls succeeded on S1, but overlapping write keys can serialize concurrent transactions within the same ledger. Consider sharding or sequential submission under load.",
+        "summary": "The second caller succeeded on S1 (order: B -> A), but 1 shared write key(s) overlap and may serialize concurrent transactions inside a ledger."
+      }
+    ],
+    "tested_order": "A -> B and B -> A",
+    "untested_scope": [
+      "Multi-transaction (>2) mempool reorderings were not tested",
+      "Cross-ledger TTL expiration and unrelated concurrent transactions were not tested"
+    ],
+    "shared_write_keys": [
+      "ContractData(Persistent, CCAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDVQR, [\"ExistingRoles\"])"
+    ],
+    "shared_read_write_keys": [],
+    "newly_required_keys": [],
+    "missing_footprint_key": null,
+    "trap_message": null,
+    "recommendation": "Both calls succeeded on S1, but overlapping write keys can serialize concurrent transactions within the same ledger. Consider sharding or sequential submission under load.",
+    "summary": "Both orders tested (A -> B: WRITE_HOTSPOT_CONTENTION, B -> A: WRITE_HOTSPOT_CONTENTION). The second caller succeeded on S1 (order: A -> B), but 1 shared write key(s) overlap and may serialize concurrent transactions inside a ledger."
+  }
+}

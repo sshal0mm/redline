@@ -21,7 +21,7 @@ It runs seven read-only checks on two public Testnet contracts. No wallet, insta
 
 **Keep the same role and repair the call.** The original second grant still fails. Redline prepares it again against the first grant’s local writes, enforces the new footprint and checks that both recipients occupy consecutive slots. This is a local recovery replay in both orders. The recorded transactions remain unchanged.
 
-Expand a row for its inputs, ledger and execution evidence. Choose **Download report** to save the seven results as JSON. **Matched** means the live check agreed with the expected outcome. A red **FAIL** can be exactly what we expected. Open **Examples** for recorded transactions and **Custom inspector** to check your own call.
+Expand a row for its inputs, ledger and execution evidence. Choose **Download report** to save the seven results as JSON. **Matched** means the report’s input digest matches the requested example and its outcome agrees with the prediction. A different input digest or an analysis time more than five minutes from the response time yields **Unavailable**. A red **FAIL** can be exactly what we expected. Open **Examples** for recorded transactions and **Custom inspector** to check your own call.
 
 [Run locally](#how-to-run) 
 · [Inspect the verification logic](web/src/verification.ts) 
@@ -79,6 +79,8 @@ In the [Policy Builder report](https://github.com/stellar/stellar-rpc/issues/964
 A developer [reported a Mainnet failure in OpenZeppelin’s role management code](https://github.com/OpenZeppelin/stellar-contracts/issues/752) on a role with roughly 7,000 members. Two grants read the same counter and each declared the same next slot. Once the first grant landed, the second needed a different storage key. Its **footprint**, the list of keys it had declared in advance, didn’t include that key.
 
 For a service granting roles in parallel, retrying the same prepared transaction leaves the old footprint in place. **Redline shows which key the second caller needs.** If the service must keep an indexed member list, it can confirm the first grant and simulate the next one against the updated state. The [receipts from our Testnet contracts](CLAIMS.md#measured-testnet-proofs-dec-26-2026) show what happened when we prepared both together.
+
+**Does this happen outside our demo contract?** We ran [OpenZeppelin’s role enumeration code locally](proofs/openzeppelin/README.md). For the same role, whichever grant went second failed until we prepared it again. For different new roles, both grants still wrote to the shared role list, yet both orders succeeded. Redline distinguished a shared write from a broken transaction.
 
 ### How close is the contract to its memory limit?
 

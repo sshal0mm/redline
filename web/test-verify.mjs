@@ -76,6 +76,47 @@ try {
     assert.equal(await p.locator(".rl-recovered").count(), 0);
     await p.unroute("**/api/analyze");
   }
+  // Separate a genuine contrary outcome from missing or unrelated evidence.
+  for (const [index, edit, status] of [
+    [4, (r) => delete r.provenance.input_digest, "Unavailable"],
+    [
+      4,
+      (r) => (r.provenance.input_digest = reports[5].provenance.input_digest),
+      "Unavailable",
+    ],
+    [
+      4,
+      (r) => (r.provenance.analyzed_at_utc = "2020-01-01T00:00:00Z"),
+      "Unavailable",
+    ],
+    [
+      5,
+      (r) =>
+        (r.concurrency.order_traces[1].shared_write_keys =
+          reports[4].concurrency.shared_write_keys),
+      "Changed",
+    ],
+    [
+      4,
+      (r) => {
+        r.concurrency = reports[5].concurrency;
+        r.overall_verdict = "PASS";
+        r.exit_code = 0;
+      },
+      "Changed",
+    ],
+  ]) {
+    let n = 0;
+    await p.route("**/api/analyze", (route) => {
+      const r = structuredClone(reports[n]);
+      if (n++ === index) edit(r);
+      return route.fulfill({ json: r });
+    });
+    await p.getByText("Run again").click();
+    await finish();
+    assert.equal(await p.locator(".v-state").nth(index).textContent(), status);
+    await p.unroute("**/api/analyze");
+  }
   let i = 0;
   await p.route("**/api/analyze", (route) => {
     const n = i++,

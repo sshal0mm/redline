@@ -81,7 +81,11 @@ export function Verify() {
             signal: AbortSignal.any([timeout, controller.signal]),
           });
           result = res.ok
-            ? compare(c, await res.json())
+            ? await compare(
+                c,
+                await res.json(),
+                Date.parse(res.headers.get("date") ?? "") || Date.now(),
+              )
             : { status: "Unavailable", observation: "HTTP " + res.status };
         } catch {
           result = {

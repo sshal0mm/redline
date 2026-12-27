@@ -525,3 +525,5 @@ fn test_case8_change_only_the_role_to_remove_the_race() {
         }
     }
 }
+
+include!("support/oz_replay.rs");

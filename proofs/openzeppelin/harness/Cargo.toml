@@ -1,0 +1,16 @@
+[package]
+name = "offline-enumeration"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+soroban-sdk = "30.1.0"
+stellar-access = {path = "../oz/packages/access"}
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+panic = "abort"
+lto = true
+strip = "symbols"
