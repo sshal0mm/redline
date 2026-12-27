@@ -112,6 +112,50 @@ export function compare(c: (typeof cases)[number], r: RedlineReport): Outcome {
       )
     )
       return unavailable("Incomplete replay");
+    if (fail) {
+      // Verify the indexed fixture, including its initial slot, in each order.
+      // The original state can advance between runs, so do not hardcode an index.
+      const prefix = "ContractData(Persistent, " + c.request.contract + ', ["';
+      const role = c.request.args[0].value;
+      const countKey = prefix + 'RoleCount", "' + role + '"])';
+      const slotKey = (i: number) =>
+        prefix + 'RoleAccount", "' + role + '", ' + i + "])";
+      let initial: number | undefined;
+      for (const t of traces) {
+        if (
+          !Array.isArray(t.shared_write_keys) ||
+          t.shared_write_keys.length < 2 ||
+          !t.newly_required_keys.length ||
+          !t.recovery ||
+          t.recovery.status === "UNAVAILABLE"
+        )
+          return unavailable("Missing grant evidence");
+        const slots = t.recovery.indexed_slots;
+        if (t.recovery.status === "SUCCESS" && !slots)
+          return unavailable("Membership unverified");
+        if (
+          !slots ||
+          slots.length !== 2 ||
+          !Number.isSafeInteger(slots[0]) ||
+          slots[0] < 0 ||
+          slots[1] !== slots[0] + 1 ||
+          slots[1] >= 4294967295 ||
+          (initial !== undefined && initial !== slots[0]) ||
+          t.recovery.status !== "SUCCESS" ||
+          t.shared_write_keys.length !== 2 ||
+          !t.shared_write_keys.includes(countKey) ||
+          !t.shared_write_keys.includes(slotKey(slots[0])) ||
+          t.newly_required_keys.length !== 1 ||
+          t.newly_required_keys[0] !== "RW: " + slotKey(slots[1])
+        )
+          return {
+            status: "Changed",
+            observation: "Grant evidence differs",
+            report: r,
+          };
+        initial = slots[0];
+      }
+    }
     const verdict = fail ? "FOOTPRINT_INVALIDATION_RACE" : "CONCURRENCY_SAFE";
     match =
       match &&
@@ -120,8 +164,7 @@ export function compare(c: (typeof cases)[number], r: RedlineReport): Outcome {
         (t) =>
           t.verdict === verdict &&
           (fail
-            ? t.tx_b_on_s1 === "TRAPPED" &&
-              t.newly_required_keys.some((k) => k.includes("RoleAccount"))
+            ? t.tx_b_on_s1 === "TRAPPED" && t.recovery?.status === "SUCCESS"
             : t.tx_b_on_s1 === "SUCCESS" && !t.newly_required_keys.length),
       );
     observation = traces

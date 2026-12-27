@@ -6,6 +6,8 @@ Our contract tried to emit 18 events. Only 14 fit. Redline shows Soroban develop
 
 [**Try Redline →**](https://redline.sshal0mm.dev) · [Watch the 82-second demo](https://www.youtube.com/watch?v=xQN0oraoxYQ) · [Captions and MP4](https://github.com/sshal0mm/redline/releases/tag/demo-v6)
 
+Built by Null Labs for [Stellar Hacks: Full Orbit](https://dorahacks.io/build/56736).
+
 ## Verify Redline in one click
 
 Select **Verify Redline** in the inspector. It runs seven read-only checks on two public Testnet contracts. No wallet, installation or funds required.
@@ -13,7 +15,9 @@ Select **Verify Redline** in the inspector. It runs seven read-only checks on tw
 - **Change the count.** RPC passed both simulations. Redline showed that 14 events fit with 872 bytes left and 15 exceeded the cap by 236 bytes.
 - **Change only the second role.** Keep the contract, function and callers fixed. Two grants for the same role broke the second call in either order. With different roles, both orders succeeded in replay.
 
-Expand a row for its inputs, ledger and execution evidence. **Matched** means the live check agreed with the expected outcome. A red **FAIL** can be exactly what we expected. Open **Examples** for recorded transactions and **Custom inspector** to check your own call.
+**Keep the same role and repair the call.** The original second grant still fails. Redline prepares it again against the first grant’s local writes, enforces the new footprint and checks that both recipients occupy consecutive slots. This is a local recovery replay in both orders. The recorded transactions remain unchanged.
+
+Expand a row for its inputs, ledger and execution evidence. Choose **Download report** to save the seven results as JSON. **Matched** means the live check agreed with the expected outcome. A red **FAIL** can be exactly what we expected. Open **Examples** for recorded transactions and **Custom inspector** to check your own call.
 
 [Run locally](#how-to-run) · [Inspect the verification logic](web/src/verification.ts) · [Check the Testnet evidence](CLAIMS.md)
 
@@ -92,6 +96,10 @@ Choose **Test 14 & 15 events live** to change only the count. Then use **Run cou
 Next, open **Racy counter**. Follow the four replay cards from the successful checks on the starting state to the missing key after A commits. Compare **Disjoint map** to see what changes if you give up indexed membership.
 
 ## Inspect your own call
+
+**Compare two checks.** After a completed contract execution, choose **Pin as baseline**. Change the arguments and run again. The comparison shows resource usage and signed differences. A smaller number does not guarantee success. Each run uses its own network state. **Clear baseline** or leave Custom inspector to discard the saved summary.
+
+[See ten read-only checks on Blend and Reflector](proofs/EXTERNAL.md), with Testnet and Mainnet measurements, warnings and instructions to reproduce each call.
 
 Choose **Custom inspector → Two callers** to test the same contract function with different arguments and accounts. Select **Also test reverse order** to compare both directions. Each trace starts at the original state (S0) and applies the first call locally to create S1. The second call must use only keys declared before the first call. Expand **Evidence and run details → Ledger keys** to inspect the main call’s footprint.
 

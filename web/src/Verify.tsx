@@ -2,6 +2,66 @@ import { useEffect, useState } from "react";
 import { cases, compare, type Outcome } from "./verification";
 import "./verify.css";
 
+// Only these seven fixed public fixtures can be exported. Omit RPC endpoints,
+// raw XDR, error strings and all Custom inspector inputs.
+function downloadResults(results: Outcome[]) {
+  const data = {
+    schema: "redline-verification-v1",
+    exportedAt: new Date().toISOString(),
+    network: "testnet",
+    submitted: false,
+    checks: cases.map((c, i) => {
+      const result = results[i],
+        r = result?.report;
+      return {
+        ...c,
+        status: result?.status ?? "Skipped",
+        observation: result?.observation,
+        evidence: r && {
+          analyzedAt: r.provenance?.analyzed_at_utc,
+          engine: r.provenance?.host_version,
+          protocol: r.protocol_version,
+          ledger: r.latest_ledger,
+          stateReads: [
+            r.provenance?.state_read_ledger_min,
+            r.provenance?.state_read_ledger_max,
+          ],
+          digest: r.provenance?.input_digest,
+          rpc: r.rpc_sim?.verdict,
+          verdict: r.overall_verdict,
+          exit: r.exit_code,
+          warnings: r.warnings?.map((w) => w.code),
+          limits: r.limits?.map(({ config_key, measured, limit, status }) => ({
+            config_key,
+            measured,
+            limit,
+            status,
+          })),
+          traces: r.concurrency?.order_traces?.map((t) => ({
+            order: t.tested_order,
+            verdict: t.verdict,
+            first: t.tx_a_on_s0,
+            second: t.tx_b_on_s0,
+            control: t.tx_b_enforcing_on_s0,
+            frozen: t.tx_b_on_s1,
+            shared: t.shared_write_keys,
+            required: t.newly_required_keys,
+            recovery: t.recovery,
+          })),
+        },
+      };
+    }),
+  };
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "redline-testnet-verification.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function Verify() {
   const [results, setResults] = useState<Outcome[]>([]);
   const [run, setRun] = useState(1);
@@ -69,8 +129,15 @@ export function Verify() {
         live checks on two public contracts with their expected outcomes.
         Nothing is signed or submitted.
       </p>
-      <div className="v-progress" role="status">
-        {status} · {matched} of 7 matched
+      <div className="v-actions">
+        <div className="v-progress" role="status">
+          {status} · {matched} of 7 matched
+        </div>
+        {!running && results.length > 0 && (
+          <button className="rl-link" onClick={() => downloadResults(results)}>
+            Download report ↓ JSON
+          </button>
+        )}
       </div>
       <div className="v-track">
         {cases.map((c, i) => (
@@ -90,65 +157,84 @@ export function Verify() {
             const result = results[i],
               r = result?.status === "Unavailable" ? undefined : result?.report;
             return (
-              <details key={run + c.name} data-state={result?.status}>
-                <summary>
-                  <strong>{c.name}</strong>
-                  <span>
-                    Expect <b>{c.expected}</b>
-                  </span>
-                  <span
-                    className={
-                      result?.observation.includes("near cap")
-                        ? "v-near"
-                        : undefined
-                    }
-                  >
-                    {result?.observation ?? "—"}
-                  </span>
-                  <b data-verdict={r?.overall_verdict}>{r?.overall_verdict}</b>
-                  <span className="v-state">
-                    {result?.status ??
-                      (i === results.length && running
-                        ? "Running…"
-                        : running
-                          ? "Queued"
-                          : "Skipped")}
-                  </span>
-                </summary>
-                <div className="v-body">
-                  {r && (
-                    <p>
-                      {g ? "RPC for caller A" : "RPC simulation"} ·{" "}
-                      {r.rpc_sim?.verdict === "GREEN"
-                        ? "Passed"
-                        : r.rpc_sim?.verdict}{" "}
-                      · Protocol {r.protocol_version} · Caps ledger{" "}
-                      {r.caps?.latest_ledger}
-                    </p>
-                  )}
-                  {r?.warnings?.map((w, j) => (
-                    <p key={j}>{w.message}</p>
-                  ))}
-                  {r?.concurrency?.order_traces?.map((t) => (
-                    <p key={t.tested_order}>
-                      {t.tested_order} · {t.verdict}{" "}
-                      {t.newly_required_keys?.join(", ")}
-                    </p>
-                  ))}
-                  <pre>
-                    {JSON.stringify(
-                      {
-                        request: c.request,
-                        expected: c.expected,
-                        expectedEventBytes: c.bytes,
-                        report: result?.report,
-                      },
-                      null,
-                      2,
+              <div key={run + c.name}>
+                <details data-state={result?.status}>
+                  <summary>
+                    <strong>{c.name}</strong>
+                    <span>
+                      Expect <b>{c.expected}</b>
+                    </span>
+                    <span
+                      className={
+                        result?.observation.includes("near cap")
+                          ? "v-near"
+                          : undefined
+                      }
+                    >
+                      {result?.observation ?? "—"}
+                    </span>
+                    <b data-verdict={r?.overall_verdict}>
+                      {r?.overall_verdict}
+                    </b>
+                    <span className="v-state">
+                      {result?.status ??
+                        (i === results.length && running
+                          ? "Running…"
+                          : running
+                            ? "Queued"
+                            : "Skipped")}
+                    </span>
+                  </summary>
+                  <div className="v-body">
+                    {r && (
+                      <p>
+                        {g ? "RPC for caller A" : "RPC simulation"} ·{" "}
+                        {r.rpc_sim?.verdict === "GREEN"
+                          ? "Passed"
+                          : r.rpc_sim?.verdict}{" "}
+                        · Protocol {r.protocol_version} · Caps ledger{" "}
+                        {r.caps?.latest_ledger}
+                      </p>
                     )}
-                  </pre>
-                </div>
-              </details>
+                    {r?.warnings?.map((w, j) => (
+                      <p key={j}>{w.message}</p>
+                    ))}
+                    {r?.concurrency?.order_traces?.map((t) => (
+                      <p key={t.tested_order}>
+                        {t.tested_order} · {t.verdict}{" "}
+                        {t.newly_required_keys?.join(", ")}
+                        {t.recovery && <> · Fresh replay {t.recovery.status}</>}
+                      </p>
+                    ))}
+                    <pre>
+                      {JSON.stringify(
+                        {
+                          request: c.request,
+                          expected: c.expected,
+                          expectedEventBytes: c.bytes,
+                          report: result?.report,
+                        },
+                        null,
+                        2,
+                      )}
+                    </pre>
+                  </div>
+                </details>
+                {c.expected === "Race" && result?.status === "Matched" && (
+                  <div className="rl-recovered">
+                    <strong>Fresh preparation passed in both orders</strong>
+                    <p>
+                      After the first grant, Redline prepared the second again
+                      with the updated keys. Both recipients remained indexed in
+                      slots{" "}
+                      {r?.concurrency?.order_traces?.[0].recovery?.indexed_slots?.join(
+                        " and ",
+                      )}
+                      . Local replay only.
+                    </p>
+                  </div>
+                )}
+              </div>
             );
           })}
         </section>

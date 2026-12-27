@@ -106,6 +106,16 @@ try {
         const eventRow = limits.locator("tbody tr").filter({hasText:"tx_max_contract_events_size_bytes"});
         assert.ok((await eventRow.boundingBox()).height < 420);
         assert.ok((await eventRow.innerText()).includes(Math.abs(16384-count*1108).toLocaleString("en-US")));
+        if(count===18) await page.getByText("Pin as baseline").click();
+        if(count===9){
+          const comparison=page.locator(".rl-compare");
+          assert.ok((await comparison.innerText()).includes("emit_events(18, 1024)"));
+          assert.ok((await comparison.innerText()).includes("emit_events(9, 1024)"));
+          assert.match(await comparison.innerText(),/19,944/);
+          assert.match(await comparison.innerText(),/-9,972/);
+          await comparison.screenshot({path:"/tmp/redline-comparison.png"});
+          await comparison.getByText("Clear baseline").click();
+        }
         console.log("Events",count,"Excess segments",excess,"Memory %",total);
       }
       await page.getByRole("tab", {name:"Two callers"}).click();

@@ -111,6 +111,7 @@ export interface CallFrame {
 }
 
 export interface ConcurrencyReport {
+  recovery?: { status: "SUCCESS" | "TRAPPED" | "UNAVAILABLE"; indexed_slots: [number,number] | null };
   verdict: string;
   tx_a_on_s0: string;
   tx_b_on_s0: string;

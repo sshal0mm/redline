@@ -1,3 +1,4 @@
+import { verifiedRecovery } from "./verify-recovery.mjs";
 import { PERSISTED_TX_CHECKS } from "./receipts.mjs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -16,7 +17,7 @@ function bothOrders(report, verdict) {
       t.tx_b_enforcing_on_s0 === "SUCCESS" &&
       (verdict === "CONCURRENCY_SAFE"
         ? t.tx_b_on_s1 === "SUCCESS" && t.newly_required_keys.length === 0
-        : t.tx_b_on_s1 === "TRAPPED" && t.newly_required_keys.some(key => key.includes("RoleAccount"))))
+        : t.tx_b_on_s1 === "TRAPPED" && verifiedRecovery(t, report.target.split("::")[0])))
   );
 }
 

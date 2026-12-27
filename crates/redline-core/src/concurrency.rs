@@ -30,6 +30,8 @@ pub struct ConcurrencyReport {
     pub tx_b_on_s0: String,
     pub tx_b_enforcing_on_s0: String,
     pub tx_b_on_s1: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recovery: Option<Recovery>,
     /// One complete local replay per requested direction. Within each trace
     /// tx_a denotes the first caller and tx_b the second in tested_order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -152,6 +154,61 @@ fn race_guidance(call: &HostFunction) -> String {
     advice
 }
 
+/// A separate local experiment. The original transaction remains invalid.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Recovery {
+    pub status: String,
+    pub indexed_slots: Option<[u32; 2]>,
+}
+
+// Only the indexed-grant example has a known postcondition. Inspect the
+// resulting local state, without returning arbitrary contract storage values.
+fn grant_slots(
+    state: &dyn SnapshotSource,
+    first: &HostFunction,
+    second: &HostFunction,
+    first_result: &stellar_xdr::ScVal,
+    second_result: &stellar_xdr::ScVal,
+) -> Option<[u32; 2]> {
+    use stellar_xdr::{ContractDataDurability, LedgerEntryData, LedgerKeyContractData, ScVal};
+    let (HostFunction::InvokeContract(a), HostFunction::InvokeContract(b)) = (first, second) else {
+        return None;
+    };
+    let (ScVal::U32(i), ScVal::U32(j)) = (first_result, second_result) else {
+        return None;
+    };
+    if a.function_name.to_string() != "grant_role_racy"
+        || b.function_name != a.function_name
+        || a.contract_address != b.contract_address
+        || a.args.len() != 2
+        || b.args.len() != 2
+        || a.args[0] != b.args[0]
+        || i.checked_add(1)? != *j
+    {
+        return None;
+    }
+    let read = |tag: &str, index: Option<u32>| {
+        let mut key = vec![ScVal::Symbol(tag.try_into().ok()?), a.args[0].clone()];
+        if let Some(idx) = index {
+            key.push(ScVal::U32(idx));
+        }
+        let k = LedgerKey::ContractData(LedgerKeyContractData {
+            contract: a.contract_address.clone(),
+            durability: ContractDataDurability::Persistent,
+            key: ScVal::Vec(Some(key.try_into().ok()?)),
+        });
+        let (entry, _) = state.get(&Rc::new(k)).ok()??;
+        match &entry.data {
+            LedgerEntryData::ContractData(data) => Some(data.val.clone()),
+            _ => None,
+        }
+    };
+    (read("RoleAccount", Some(*i))? == a.args[1]
+        && read("RoleAccount", Some(*j))? == b.args[1]
+        && read("RoleCount", None)? == ScVal::U32(j.checked_add(1)?))
+    .then_some([*i, *j])
+}
+
 fn run_single_direction(
     config: &NetworkConfig,
     ledger_info: LedgerInfo,
@@ -223,6 +280,7 @@ fn run_single_direction(
             tx_b_on_s0: "NOT_RUN".into(),
             tx_b_enforcing_on_s0: "NOT_RUN".into(),
             tx_b_on_s1: "NOT_RUN".into(),
+            recovery: None,
             order_traces: Vec::new(),
             tested_order: order_label.into(),
             untested_scope: default_untested_scope(false),
@@ -288,6 +346,7 @@ fn run_single_direction(
             tx_b_on_s0: "FAILED".into(),
             tx_b_enforcing_on_s0: "NOT_RUN".into(),
             tx_b_on_s1: "NOT_RUN".into(),
+            recovery: None,
             order_traces: Vec::new(),
             tested_order: order_label.into(),
             untested_scope: default_untested_scope(false),
@@ -373,6 +432,7 @@ fn run_single_direction(
             tx_b_on_s0: "SUCCESS".into(),
             tx_b_enforcing_on_s0: "FAILED".into(),
             tx_b_on_s1: "NOT_RUN".into(),
+            recovery: None,
             order_traces: Vec::new(),
             tested_order: order_label.into(),
             untested_scope: default_untested_scope(false),
@@ -501,7 +561,7 @@ fn run_single_direction(
             invoke_host_function_in_recording_mode(
                 &budget, true, host_fn_b, source_b,
                 RecordingInvocationAuthMode::Recording(auth_params),
-                ledger_info, s1.clone(), seed_b, &mut diag_rec_b1,
+                ledger_info.clone(), s1.clone(), seed_b, &mut diag_rec_b1,
             ).ok()
         });
         if let Some(reason) = retrieval_error_check.and_then(|check| check()) {
@@ -520,12 +580,82 @@ fn run_single_direction(
         let fresh_error = rec.as_ref().and_then(|r| r.invoke_result.as_ref().err());
         // A failed independent recording cannot establish the complete replacement footprint.
         if fresh_error.is_none() && confirmed_race(failure.error, &newly_required_keys) {
+            // Prepare again on exactly the same S1, then enforce its fresh resources.
+            // A failed recovery must never turn the original race into a pass.
+            let recover = || -> Option<Recovery> {
+                use stellar_xdr::{ReadXdr, ScVal};
+                let prepared = rec.as_ref()?;
+                let budget = config.build_budget().ok()?;
+                let resources = prepared.resources.to_xdr(Limits::none()).ok()?;
+                let auth = prepared
+                    .auth
+                    .iter()
+                    .map(|a| a.to_xdr(Limits::none()))
+                    .collect::<Result<Vec<_>, _>>()
+                    .ok()?;
+                let entries = extract_encoded_entries_for_footprint(
+                    s1.as_ref(),
+                    &prepared.resources.footprint,
+                    &budget,
+                )
+                .ok()?;
+                let enforced = invoke_host_function(
+                    &budget,
+                    true,
+                    encoded_host_fn_b.as_slice(),
+                    resources.as_slice(),
+                    &prepared.restored_rw_entry_indices,
+                    encoded_source_b.as_slice(),
+                    auth.iter().map(Vec::as_slice),
+                    ledger_info.clone(),
+                    entries.iter().map(|(e, t)| (e.as_deref(), t.clone())),
+                    seed_b.as_slice(),
+                    &mut Vec::new(),
+                    None,
+                    None,
+                )
+                .ok()?;
+                let Ok(bytes) = enforced.encoded_invoke_result else {
+                    return Some(Recovery {
+                        status: "TRAPPED".into(),
+                        indexed_slots: None,
+                    });
+                };
+                let actual = ScVal::from_xdr(bytes, Limits::none()).ok()?;
+                if &actual != prepared.invoke_result.as_ref().ok()? {
+                    return None;
+                }
+                let final_state = OverlaySnapshotSource::apply_changes(
+                    s1.clone(),
+                    &enforced.ledger_changes,
+                    default_live_until,
+                )
+                .ok()?;
+                let slots = grant_slots(
+                    &final_state,
+                    host_fn_a,
+                    host_fn_b,
+                    res_a.invoke_result.as_ref().ok()?,
+                    &actual,
+                );
+                Some(Recovery {
+                    status: "SUCCESS".into(),
+                    indexed_slots: slots,
+                })
+            };
+            let recovery = recover()
+                .filter(|_| retrieval_error_check.and_then(|check| check()).is_none())
+                .unwrap_or(Recovery {
+                    status: "UNAVAILABLE".into(),
+                    indexed_slots: None,
+                });
             return ConcurrencyReport {
                 verdict: "FOOTPRINT_INVALIDATION_RACE".into(),
                 tx_a_on_s0: "SUCCESS".into(),
                 tx_b_on_s0: "SUCCESS".into(),
                 tx_b_enforcing_on_s0: "SUCCESS".into(),
                 tx_b_on_s1: "TRAPPED".into(),
+                recovery: Some(recovery),
                 order_traces: Vec::new(),
                 tested_order: order_label.into(),
                 untested_scope: default_untested_scope(false),
@@ -549,6 +679,7 @@ fn run_single_direction(
                 tx_b_on_s0: "SUCCESS".into(),
                 tx_b_enforcing_on_s0: "SUCCESS".into(),
                 tx_b_on_s1: "REVERTED_CONTRACT_LOGIC".into(),
+                recovery: None,
                 order_traces: Vec::new(),
                 tested_order: order_label.into(),
                 untested_scope: default_untested_scope(false),
@@ -570,6 +701,7 @@ fn run_single_direction(
             tx_b_on_s0: "SUCCESS".into(),
             tx_b_enforcing_on_s0: "SUCCESS".into(),
             tx_b_on_s1: "FAILED_UNCLASSIFIED".into(),
+            recovery: None,
             order_traces: Vec::new(),
             tested_order: order_label.into(),
             untested_scope: default_untested_scope(false),
@@ -590,6 +722,7 @@ fn run_single_direction(
             tx_b_on_s0: "SUCCESS".into(),
             tx_b_enforcing_on_s0: "SUCCESS".into(),
             tx_b_on_s1: "SUCCESS".into(),
+            recovery: None,
             order_traces: Vec::new(),
             tested_order: order_label.into(),
             untested_scope: default_untested_scope(false),
@@ -612,6 +745,7 @@ fn run_single_direction(
         tx_b_on_s0: "SUCCESS".into(),
         tx_b_enforcing_on_s0: "SUCCESS".into(),
         tx_b_on_s1: "SUCCESS".into(),
+        recovery: None,
         order_traces: Vec::new(),
         tested_order: order_label.into(),
         untested_scope: default_untested_scope(false),
@@ -749,6 +883,7 @@ fn err_report(verdict: &str, order_label: &str, msg: String) -> ConcurrencyRepor
         tx_b_on_s0: "UNKNOWN".into(),
         tx_b_enforcing_on_s0: "UNKNOWN".into(),
         tx_b_on_s1: "UNKNOWN".into(),
+        recovery: None,
         order_traces: Vec::new(),
         tested_order: order_label.into(),
         untested_scope: default_untested_scope(false),

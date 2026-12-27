@@ -113,6 +113,11 @@ export function ConcurrencyPanel({
           </div>
         </div>
 
+        {report.recovery && <div className="rl-recovered">
+          <strong className={report.recovery.status === "SUCCESS" ? "pass" : report.recovery.status === "TRAPPED" ? "fail" : "warn"}>Fresh replay · {report.recovery.status}</strong>
+          <p>Redline prepared {second} again on the state after {first} and tested the new footprint locally.
+          {report.recovery.indexed_slots && <> Both recipients were verified in slots {report.recovery.indexed_slots.join(" and ")}.</>} No transaction was submitted.</p>
+        </div>}
         <div className="rec-box">
           <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginBottom: 4 }}>
             Operational recommendation

@@ -1,3 +1,4 @@
+import { CompareRuns, snapshot } from "./CompareRuns";
 import { Verify } from "./Verify";
 import { useEffect, useMemo, useRef, useState } from "react";
 import rawSnapshots from "./data/snapshots.json";
@@ -34,9 +35,11 @@ export function App() {
   const [liveOverrides, setLiveOverrides] = useState<
     Record<string, RedlineReport>
   >({});
+  const [baseline,setBaseline] = useState<ReturnType<typeof snapshot>|null>(null);
   const [customResult, setCustomResult] = useState<{
     report: RedlineReport;
     cli: string;
+    description: string;
   } | null>(null);
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">(
     "checking",
@@ -100,6 +103,7 @@ export function App() {
       // Clear previous custom result when leaving Custom inspector so returning
       // to a fresh form never renders a stale result beneath reset inputs.
       setCustomResult(null);
+      setBaseline(null);
     }
     setMode(next);
   }
@@ -377,9 +381,12 @@ export function App() {
             <CustomInspector
               apiOnline={apiOnline}
               apiBase={API_BASE}
-              onResult={(report, cli) => setCustomResult({ report, cli })}
+              onResult={(report, cli, description) => setCustomResult({ report, cli, description })}
               onClearResult={() => setCustomResult(null)}
             />
+            <CompareRuns description={customResult?.description??""} baseline={baseline} current={customResult?.report??null}
+              onPin={()=>{if(customResult)setBaseline(snapshot(customResult.report,customResult.description))}}
+              onClear={()=>setBaseline(null)} />
             {customResult && (
               <>
                 <DivergenceBanner

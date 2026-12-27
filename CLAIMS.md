@@ -44,6 +44,14 @@ These are controlled checks against the sample contracts. They measure behavior 
 
 A frozen replay needs both a typed storage-limit error and a successful fresh recording showing new or upgraded key access to establish a footprint race. Ambiguous replay failures are inconclusive. A pair can execute successfully and still have an undesirable business outcome. Redline does not verify application-specific invariants or that the two orders return identical values.
 
+## Recovery and external checks · 27 December 2026
+
+After a confirmed footprint race Redline can prepare the second call again and enforce the new resources against the same local post-first-call state. Each direction retains its original trap and failing exit code. The optional `recovery` object reports the fresh execution separately. For the indexed grant example, `indexed_slots` is present only when the final overlay contains both expected recipients at the returned consecutive slots and the role count has advanced past both. No recovery transaction was broadcast. A successful replay cannot guarantee on-chain success.
+
+The web verification fixture checks both orders, the shared counter and slot, the new writable key for the correct contract and role, and the verified slots. The different-role and membership-map cases are controls. Only fresh preparation preserves both the requested role and the indexed design in this example.
+
+[Ten external reads](proofs/EXTERNAL.md) expand the earlier three inspections on the same deployments. These are successful read paths, separate from the two Redline failure fixtures.
+
 ## Checked vs. Trusted / Known Limitations
 
 | Area | Checked deterministically | Trusted / Limitation |

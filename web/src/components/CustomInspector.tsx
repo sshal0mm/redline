@@ -5,7 +5,7 @@ import type { RedlineReport } from "../types";
 interface CustomInspectorProps {
   apiOnline: boolean;
   apiBase: string;
-  onResult: (report: RedlineReport, cliCmd: string) => void;
+  onResult: (report: RedlineReport, cliCmd: string, description: string) => void;
   onClearResult: () => void;
 }
 
@@ -159,7 +159,13 @@ export function CustomInspector({
         );
         return;
       }
-      onResult(data as RedlineReport, builtCli);
+      // Limit comparison labels to short numeric inputs. Never retain raw XDR.
+      const numbers = (args: unknown) => Array.isArray(args) && args.length <= 6
+        && args.every(a => Number.isSafeInteger(a?.value))
+        ? "(" + args.map(a => a.value).join(", ") + ")" : "(…)";
+      const description = inputMode === "xdr" ? "Transaction XDR"
+        : fnName.trim() + numbers(parsedArgs) + (concurrency ? " / " + numbers(parsedArgsB) : "");
+      onResult(data as RedlineReport, builtCli, description);
     } catch (err) {
       if (myId !== reqIdRef.current) return;
       if (err instanceof DOMException && err.name === "AbortError") return;

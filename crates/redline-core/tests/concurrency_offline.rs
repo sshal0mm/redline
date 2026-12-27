@@ -483,6 +483,9 @@ fn test_case7_reversed_ordering_both_orders_labeled() {
         assert_eq!(trace.tested_order, order);
         assert_eq!(trace.verdict, "FOOTPRINT_INVALIDATION_RACE");
         assert_eq!(trace.tx_b_on_s1, "TRAPPED");
+        let recovery = trace.recovery.as_ref().expect("fresh enforcing replay");
+        assert_eq!(recovery.status, "SUCCESS");
+        assert_eq!(recovery.indexed_slots, Some([0,1]));
         assert!(!trace.newly_required_keys.is_empty());
         assert_eq!(trace.untested_scope, conc.untested_scope);
         assert!(trace.order_traces.is_empty());

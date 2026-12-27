@@ -1,3 +1,4 @@
+import { verifiedRecovery } from "./verify-recovery.mjs";
 // Exercise the same hosted API as Custom inspector. Public Testnet fixture inputs only.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -57,6 +58,7 @@ for (const [role, expected, verdict] of [
     assert.equal(t.tx_b_enforcing_on_s0, "SUCCESS");
     assert.equal(t.tx_b_on_s1, expected === "PASS" ? "SUCCESS" : "TRAPPED");
     assert.equal(t.newly_required_keys.length > 0, expected === "FAIL");
+    if (expected === "FAIL") assert.ok(verifiedRecovery(t, contract));
     console.log(
       origin.host,
       "Testnet",

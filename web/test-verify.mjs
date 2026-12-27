@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch({
@@ -24,6 +25,22 @@ try {
     7,
   );
   assert.equal(reports.length, 7);
+  await p.getByText("Fresh preparation passed in both orders").waitFor();
+  const download = p.waitForEvent("download");
+  await p.getByText("Download report", { exact: false }).click();
+  const data = JSON.parse(readFileSync(await (await download).path(), "utf8"));
+  assert.equal(data.checks.length, 7);
+  assert.equal(data.submitted, false);
+  assert.ok(!JSON.stringify(data).includes("rpc_endpoint"));
+  assert.equal(data.checks[4].evidence.traces.length, 2);
+  for (const t of data.checks[4].evidence.traces) {
+    assert.equal(t.recovery.status, "SUCCESS");
+    assert.equal(t.recovery.indexed_slots[1], t.recovery.indexed_slots[0] + 1);
+  }
+  console.log(
+    "Recovered slots",
+    data.checks[4].evidence.traces[0].recovery.indexed_slots,
+  );
   await p.locator(".verification summary").last().click();
   for (const width of [320, 390, 768, 840, 1024, 1440]) {
     await p.setViewportSize({ width, height: 930 });
@@ -33,6 +50,31 @@ try {
       ),
       "overflow " + width,
     );
+  }
+  for (const [change, status] of [
+    [
+      (t) =>
+        (t.newly_required_keys[0] = t.newly_required_keys[0].replace(
+          "WLISTED",
+          "AUDITOR",
+        )),
+      "Changed",
+    ],
+    [(t) => (t.shared_write_keys = []), "Unavailable"],
+    [(t) => t.recovery.indexed_slots[1]++, "Changed"],
+    [(t) => delete t.recovery, "Unavailable"],
+  ]) {
+    let n = 0;
+    await p.route("**/api/analyze", (route) => {
+      const r = structuredClone(reports[n++]);
+      if (n === 5) change(r.concurrency.order_traces[1]);
+      return route.fulfill({ json: r });
+    });
+    await p.getByText("Run again").click();
+    await finish();
+    assert.equal(await p.locator(".v-state").nth(4).textContent(), status);
+    assert.equal(await p.locator(".rl-recovered").count(), 0);
+    await p.unroute("**/api/analyze");
   }
   let i = 0;
   await p.route("**/api/analyze", (route) => {

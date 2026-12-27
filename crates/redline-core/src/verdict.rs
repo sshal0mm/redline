@@ -548,6 +548,7 @@ mod tests {
             tx_b_on_s0: "SUCCESS".into(),
             tx_b_enforcing_on_s0: "SUCCESS".into(),
             tx_b_on_s1: "UNKNOWN".into(),
+            recovery: None,
             order_traces: Vec::new(),
             tested_order: "A -> B".into(),
             untested_scope: vec![],

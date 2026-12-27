@@ -134,3 +134,84 @@
 .verification .v-near {
   color: var(--amber);
 }
+.v-actions,
+.v-actions > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rl-link {
+  color: #a9caff;
+  cursor: pointer;
+  background: none;
+  font: 600 13px var(--font-sans);
+  padding: 6px 0;
+  border: 0;
+}
+.rl-link:hover {
+  text-decoration: underline;
+}
+.rl-recovered,
+.rl-compare {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.rl-recovered {
+  margin: 9px 0;
+  border-left: 3px solid var(--border-strong);
+}
+.verification .rl-recovered {
+  border-color: var(--green-border);
+  background: var(--green-soft);
+}
+.verification .rl-recovered strong,
+.rl-compare [data-verdict="PASS"] {
+  color: var(--green);
+}
+.rl-compare [data-verdict="FAIL"] {
+  color: var(--red);
+}
+.rl-compare p,
+.rl-recovered p,
+.verification .rl-recovered p {
+  color: var(--muted);
+  margin: 5px 0 0;
+}
+.rl-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin-block: 16px;
+  font: 12px/1.7 var(--font-mono);
+}
+.rl-pair small {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.rl-grid {
+  overflow: auto;
+  margin-top: 12px;
+}
+.rl-grid table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.rl-grid th,
+.rl-grid td {
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+.rl-grid :is(td, th):first-child {
+  text-align: left;
+}
